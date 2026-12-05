@@ -451,6 +451,10 @@ func (g *GrowattService) pollBatteryDetails(device models.NoahDevicePayload, las
 
 			g.endpoint.PublishPvDetails(device, pvs)
 
+			if publisher, ok := g.endpoint.(interface { PublishSmartMeter(models.NoahDevicePayload, models.SmartMeterPayload) }); ok {
+				publisher.PublishSmartMeter(device, models.SmartMeterPayload{Time: tm, CtSelfPower: historyData.CtSelfPower, TotalHouseholdLoad: historyData.TotalHouseholdLoad, CtFlag: historyData.CtFlag, TotalActivePower: historyData.TotalActivePower, PhaseAActivePower: historyData.PhaseAActivePower, PhaseBActivePower: historyData.PhaseBActivePower, PhaseCActivePower: historyData.PhaseCActivePower})
+			}
+
 			g.health.UpdateSuccess(device.Serial)
 			g.endpoint.PublishHealth(device, &g.health)
 			return tm
