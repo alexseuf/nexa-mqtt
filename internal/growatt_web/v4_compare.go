@@ -1,0 +1,63 @@
+package growatt_web
+
+import (
+ "encoding/json"
+ "io"
+ "log/slog"
+ "net/http"
+ "net/url"
+ "os"
+ "strings"
+ "sync"
+ "time"
+)
+
+var v4ProbeMu sync.Mutex
+var v4ProbeLast = map[string]time.Time{}
+
+// Read-only shadow probe. Never changes the primary API or publishes shadow values.
+func v4Compare(serial string, web map[string]float64) {
+ token := strings.TrimSpace(os.Getenv("GROWATT_V4_TOKEN"))
+ if token == "" { return }
+ v4ProbeMu.Lock()
+ if time.Since(v4ProbeLast[serial]) < 5*time.Minute { v4ProbeMu.Unlock(); return }
+ v4ProbeLast[serial] = time.Now()
+ v4ProbeMu.Unlock()
+ go func() {
+  client := http.Client{Timeout: 8*time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+  for _, endpoint := range []string{"queryLastData","readPower","queryDeviceInfo"} {
+   start := time.Now()
+   q := url.Values{"deviceSn": {serial}, "deviceType": {"noah"}}
+   req, err := http.NewRequest(http.MethodPost, "https://openapi.growatt.com/v4/new-api/"+endpoint+"?"+q.Encode(), nil)
+   if err != nil { continue }
+   req.Header.Set("token", token)
+   resp, err := client.Do(req)
+   if err != nil { slog.Info("V4 shadow comparison", "endpoint",endpoint,"transport_error",true); continue }
+   var envelope struct { Code *int `json:"code"`; Data json.RawMessage `json:"data"` }
+   err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&envelope)
+   resp.Body.Close()
+   attrs := []any{"endpoint",endpoint,"http_status",resp.StatusCode,"api_code",envelope.Code,"duration_ms",time.Since(start).Milliseconds(),"data_null",len(envelope.Data)==0 || string(envelope.Data)=="null"}
+   if err == nil && resp.StatusCode == 200 && envelope.Code != nil && *envelope.Code == 0 {
+    var data any
+    if json.Unmarshal(envelope.Data,&data)==nil {
+     found := map[string][]float64{}
+     collectV4Numbers(data,web,found)
+     attrs=append(attrs,"web_values",web,"v4_values",found)
+    }
+   }
+   slog.Info("V4 shadow comparison",attrs...)
+  }
+ }()
+}
+
+func collectV4Numbers(data any, allowed map[string]float64, found map[string][]float64) {
+ switch x := data.(type) {
+ case map[string]any:
+  for k,v := range x {
+   if _,ok:=allowed[k];ok { if n,ok:=v.(float64);ok && len(found[k])<8 {found[k]=append(found[k],n)} }
+   collectV4Numbers(v,allowed,found)
+  }
+ case []any:
+  for _,v:=range x {collectV4Numbers(v,allowed,found)}
+ }
+}
