@@ -305,5 +305,22 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 	sensors = append(sensors, Sensor{CommonConfig: CommonConfig{Name: "Phase B Active Power", UniqueId: info.SerialNumber + "_smartmeter_phaseBActivePower", Device: device, Origin: origin, DeviceClass: DeviceClassPower}, StateConfig: StateConfig{StateTopic: info.StateTopic() + "/smartmeter", ValueTemplate: "{{ value_json.phaseBActivePower }}" }, StateClass: StateClassMeasurement, UnitOfMeasurement: UnitWatt})
 	sensors = append(sensors, Sensor{CommonConfig: CommonConfig{Name: "Phase C Active Power", UniqueId: info.SerialNumber + "_smartmeter_phaseCActivePower", Device: device, Origin: origin, DeviceClass: DeviceClassPower}, StateConfig: StateConfig{StateTopic: info.StateTopic() + "/smartmeter", ValueTemplate: "{{ value_json.phaseCActivePower }}" }, StateClass: StateClassMeasurement, UnitOfMeasurement: UnitWatt})
 
+	for i := 0; i < 9; i++ {
+		for _, field := range []struct{ key, name string }{
+			{"enable", "Enabled"}, {"mode", "Mode"}, {"start", "Start"}, {"end", "End"},
+			{"power", "Output Power"}, {"chargePower", "Charge Power"}, {"repeat", "Repeat"},
+		} {
+			sensor := Sensor{
+				CommonConfig: CommonConfig{Name: fmt.Sprintf("Schedule %d %s", i+1, field.name), UniqueId: fmt.Sprintf("%s_schedule_%d_%s", info.SerialNumber, i+1, field.key), Device: device, Origin: origin},
+				StateConfig: StateConfig{StateTopic: info.StateTopic()+"/schedules", ValueTemplate: fmt.Sprintf("{{ value_json[%d].%s }}", i, field.key)},
+			}
+			if field.key == "power" || field.key == "chargePower" {
+				sensor.DeviceClass = DeviceClassPower
+				sensor.UnitOfMeasurement = UnitWatt
+			}
+			sensors = append(sensors, sensor)
+		}
+	}
+
 	return sensors
 }
