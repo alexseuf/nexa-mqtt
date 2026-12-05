@@ -233,3 +233,9 @@ func (e *Endpoint) debouncedParametersSubscription(dev models.NoahDevicePayload)
 	e.newParameter = models.ParameterPayload{}
 	e.publishTimer = nil
 }
+
+func (e *Endpoint) PublishSmartMeter(device models.NoahDevicePayload, data models.SmartMeterPayload) {
+ b, err := json.Marshal(data)
+ if err != nil { slog.Error("could not marshal smartmeter data", "error", err); return }
+ e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix, device.Serial)+"/smartmeter", 1, false, string(b))
+}
