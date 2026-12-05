@@ -248,3 +248,9 @@ func (e *Endpoint) PublishSchedules(device models.NoahDevicePayload, schedules [
 	}
 	e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix, device.Serial)+"/schedules", 1, false, string(b))
 }
+
+func (e *Endpoint) PublishV4Diagnostics(device models.NoahDevicePayload, data map[string]any) {
+ b,err:=json.Marshal(data)
+ if err!=nil {return}
+ e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix,device.Serial)+"/v4diagnostics",1,false,string(b))
+}

@@ -442,7 +442,9 @@ func (g *GrowattService) pollBatteryDetails(device models.NoahDevicePayload, las
 			slog.Info("could not get device history, data empty", slog.String("device", device.Serial))
 		} else {
 			historyData := history.Obj.Datas[0]
-            v4Compare(device.Serial, map[string]float64{"totalBatteryPackSoc":float64(historyData.TotalBatteryPackSoc),"ppv":historyData.Ppv,"pac":historyData.Pac,"eacTotal":historyData.EacTotal,"eacToday":historyData.EacToday,"totalBatteryPackChargingPower":float64(historyData.TotalBatteryPackChargingPower)})
+            v4Compare(device.Serial, map[string]float64{"totalBatteryPackSoc":float64(historyData.TotalBatteryPackSoc),"ppv":historyData.Ppv,"pac":historyData.Pac,"eacTotal":historyData.EacTotal,"eacToday":historyData.EacToday,"totalBatteryPackChargingPower":float64(historyData.TotalBatteryPackChargingPower)}, func(values map[string]any) {
+ if publisher,ok:=g.endpoint.(interface { PublishV4Diagnostics(models.NoahDevicePayload,map[string]any) });ok {publisher.PublishV4Diagnostics(device,values)}
+ })
 
 			tm, err := time.ParseInLocation("2006-01-02 15:04:05", historyData.Time, g.opts.Location)
 			if err != nil {

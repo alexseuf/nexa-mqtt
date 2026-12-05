@@ -359,5 +359,21 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 		}
 	}
 
-	return sensors
+ for _,field:=range []struct{key,name,unit string}{
+ {"fwVersion","V4 Main Firmware",""},
+ {"bmsVersion","V4 BMS Firmware",""},
+ {"mpptVersion","V4 MPPT Firmware",""},
+ {"pdVersion","V4 Power Electronics Firmware",""},
+ {"lastUpdateTime","V4 Last Device Update",""},
+ {"dataAgeSeconds","V4 Data Age At Poll","s"},
+ {"communicationStatus","V4 Communication Status",""},
+ {"gridToDevicePower","V4 Grid To Device Raw","W"},
+ {"deviceToGridPower","V4 Device To Grid Raw","W"},
+ {"activePowerPercent","V4 Active Power Setpoint","%"},
+ } {
+ sensor:=Sensor{CommonConfig:CommonConfig{Name:field.name,UniqueId:info.SerialNumber+"_v4_"+field.key,Device:device,Origin:origin},StateConfig:StateConfig{StateTopic:info.StateTopic()+"/v4diagnostics",ValueTemplate:fmt.Sprintf("{{ value_json.%s | default(none) }}",field.key)},UnitOfMeasurement:Unit(field.unit)}
+ if field.key=="lastUpdateTime" {sensor.DeviceClass="timestamp"}
+ sensors=append(sensors,sensor)
+ }
+ return sensors
 }

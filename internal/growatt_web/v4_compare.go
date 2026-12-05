@@ -15,8 +15,8 @@ import (
 var v4ProbeMu sync.Mutex
 var v4ProbeLast = map[string]time.Time{}
 
-// Read-only shadow probe. Never changes the primary API or publishes shadow values.
-func v4Compare(serial string, web map[string]float64) {
+// Read-only shadow probe. Never changes the primary API; publishes separate diagnostic values.
+func v4Compare(serial string, web map[string]float64, publish func(map[string]any)) {
  token := strings.TrimSpace(os.Getenv("GROWATT_V4_TOKEN"))
  if token == "" { return }
  v4ProbeMu.Lock()
@@ -24,6 +24,7 @@ func v4Compare(serial string, web map[string]float64) {
  v4ProbeLast[serial] = time.Now()
  v4ProbeMu.Unlock()
  go func() {
+  values := map[string]any{}
   client := http.Client{Timeout: 8*time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
   for _, endpoint := range []string{"queryLastData","readPower","queryDeviceInfo"} {
    start := time.Now()
@@ -42,11 +43,14 @@ func v4Compare(serial string, web map[string]float64) {
     if json.Unmarshal(envelope.Data,&data)==nil {
      found := map[string][]float64{}
      collectV4Numbers(data,web,found)
-     attrs=append(attrs,"web_values",web,"v4_values",found,"diagnostics",v4DiagnosticFields(endpoint,data))
+     diagnostics := v4DiagnosticFields(endpoint,data)
+     mergeV4Sensors(values, endpoint, diagnostics, time.Now())
+     attrs=append(attrs,"web_values",web,"v4_values",found,"diagnostics",diagnostics)
     }
    }
    slog.Info("V4 shadow comparison",attrs...)
   }
+  if publish != nil { publish(values) }
  }()
 }
 
@@ -90,4 +94,28 @@ func v4DiagnosticFields(endpoint string, data any) map[string][]any {
  }
  walk(data)
  return out
+}
+
+func mergeV4Sensors(out map[string]any, endpoint string, fields map[string][]any, now time.Time) {
+ for k, vals := range fields {
+  if len(vals)!=1 {continue}
+  val:=vals[0]
+  switch {
+  case endpoint=="queryDeviceInfo" && (k=="fwVersion" || k=="bmsVersion" || k=="mpptVersion" || k=="pdVersion"):
+   if x,ok:=val.(string);ok && x!="" {out[k]=x}
+  case endpoint=="queryDeviceInfo" && (k=="gridToDevicePower" || k=="deviceToGridPower"):
+   if x,ok:=val.(float64);ok {out[k]=x}
+  case endpoint=="queryDeviceInfo" && k=="lost":
+   if x,ok:=val.(bool);ok {if x {out["communicationStatus"]="Disconnected"} else {out["communicationStatus"]="Connected"}}
+  case endpoint=="queryDeviceInfo" && k=="lastUpdateTime":
+   if x,ok:=val.(float64);ok && x>=946684800000 && x<=4102444800000 {out[k]=time.UnixMilli(int64(x)).UTC().Format(time.RFC3339)}
+  case endpoint=="queryLastData" && k=="time":
+   if x,ok:=val.(float64);ok && x>=946684800000 && x<=4102444800000 {
+    age:=now.Sub(time.UnixMilli(int64(x))).Seconds()
+    if age>=0 {out["dataAgeSeconds"]=int64(age)}
+   }
+  case endpoint=="readPower" && k=="activePowerPercent":
+   if x,ok:=val.(float64);ok && x>=0 && x<=100 {out[k]=x}
+  }
+ }
 }
