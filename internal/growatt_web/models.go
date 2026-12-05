@@ -144,6 +144,14 @@ type GrowattNoahList struct {
 }
 
 type GrowattNoahHistoryData struct {
+	PdFaultStatus *float64 `json:"pdFaultStatus"`
+	WifiStatus *float64 `json:"wifiStatus"`
+	OffGridPower *float64 `json:"offGridPower"`
+	OffGridCurrent *float64 `json:"offGridCurrent"`
+	OffGridVoltage *float64 `json:"offGridVoltage"`
+	OnGridPower *float64 `json:"onGridPower"`
+	OnGridCurrent *float64 `json:"onGridCurrent"`
+	OnGridVoltage *float64 `json:"onGridVoltage"`
 	FunctionCode                   int     `json:"functionCode"`
 	DeviceSn                       string  `json:"deviceSn"`
 	DatalogSn                      string  `json:"datalogSn"`
@@ -151,8 +159,8 @@ type GrowattNoahHistoryData struct {
 	IsAgain                        int     `json:"isAgain"`
 	Dtc                            int     `json:"dtc"`
 	Status                         int     `json:"status"`
-	MpptProtectStatus              int     `json:"mpptProtectStatus"`
-	PdWarnStatus                   int     `json:"pdWarnStatus"`
+	MpptProtectStatus *float64 `json:"mpptProtectStatus"`
+	PdWarnStatus *float64 `json:"pdWarnStatus"`
 	Pac                            float64 `json:"pac"`
 	EacToday                       float64 `json:"eacToday"`
 	EacMonth                       float64 `json:"eacMonth"`
@@ -165,12 +173,12 @@ type GrowattNoahHistoryData struct {
 	BatteryPackageQuantity         int     `json:"batteryPackageQuantity"`
 	TotalBatteryPackSoc            int     `json:"totalBatteryPackSoc"`
 	HeatingStatus                  int     `json:"heatingStatus"`
-	FaultStatus                    int     `json:"faultStatus"`
+	FaultStatus *float64 `json:"faultStatus"`
 	Battery1SerialNum              string  `json:"battery1SerialNum"`
 	Battery1Soc                    int     `json:"battery1Soc"`
 	Battery1Temp                   float64 `json:"battery1Temp"`
-	Battery1WarnStatus             int     `json:"battery1WarnStatus"`
-	Battery1ProtectStatus          int     `json:"battery1ProtectStatus"`
+	Battery1WarnStatus *float64 `json:"battery1WarnStatus"`
+	Battery1ProtectStatus *float64 `json:"battery1ProtectStatus"`
 	Battery2SerialNum              string  `json:"battery2SerialNum"`
 	Battery2Soc                    int     `json:"battery2Soc"`
 	Battery2Temp                   float64 `json:"battery2Temp"`
@@ -187,8 +195,8 @@ type GrowattNoahHistoryData struct {
 	Battery4WarnStatus             int     `json:"battery4WarnStatus"`
 	Battery4ProtectStatus          int     `json:"battery4ProtectStatus"`
 	SettableTimePeriod             int     `json:"settableTimePeriod"`
-	AcCoupleWarnStatus             int     `json:"acCoupleWarnStatus"`
-	AcCoupleProtectStatus          int     `json:"acCoupleProtectStatus"`
+	AcCoupleWarnStatus *float64 `json:"acCoupleWarnStatus"`
+	AcCoupleProtectStatus *float64 `json:"acCoupleProtectStatus"`
 	CtFlag                         *int     `json:"ctFlag"`
 	TotalHouseholdLoad             *float64 `json:"totalHouseholdLoad"`
 	HouseholdLoadApartFromGroplug  float64 `json:"householdLoadApartFromGroplug"`
@@ -204,11 +212,11 @@ type GrowattNoahHistoryData struct {
 	Pv2Voltage                     float64 `json:"pv2Voltage"`
 	Pv2Current                     float64 `json:"pv2Current"`
 	Pv2Temp                        float64 `json:"pv2Temp"`
-	SystemTemp                     float64 `json:"systemTemp"`
-	MaxCellVoltage                 float64 `json:"maxCellVoltage"`
-	MinCellVoltage                 float64 `json:"minCellVoltage"`
-	BatteryCycles                  int     `json:"batteryCycles"`
-	BatterySoh                     int     `json:"batterySoh"`
+	SystemTemp *float64 `json:"systemTemp"`
+	MaxCellVoltage *float64 `json:"maxCellVoltage"`
+	MinCellVoltage *float64 `json:"minCellVoltage"`
+	BatteryCycles *float64 `json:"batteryCycles"`
+	BatterySoh *float64 `json:"batterySoh"`
 	Pv3Voltage                     float64 `json:"pv3Voltage"`
 	Pv3Current                     float64 `json:"pv3Current"`
 	Pv3Temp                        float64 `json:"pv3Temp"`

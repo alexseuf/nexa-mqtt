@@ -184,6 +184,26 @@ type NoahDeviceBatteryPayload struct {
 }
 
 type SmartMeterPayload struct {
+	MaxCellVoltage *float64 `json:"maxCellVoltage"`
+	MinCellVoltage *float64 `json:"minCellVoltage"`
+	BatteryCycles *float64 `json:"batteryCycles"`
+	BatterySoh *float64 `json:"batterySoh"`
+	SystemTemp *float64 `json:"systemTemp"`
+	OnGridVoltage *float64 `json:"onGridVoltage"`
+	OnGridCurrent *float64 `json:"onGridCurrent"`
+	OnGridPower *float64 `json:"onGridPower"`
+	OffGridVoltage *float64 `json:"offGridVoltage"`
+	OffGridCurrent *float64 `json:"offGridCurrent"`
+	OffGridPower *float64 `json:"offGridPower"`
+	WifiStatus *float64 `json:"wifiStatus"`
+	PdFaultStatus *float64 `json:"pdFaultStatus"`
+	FaultStatus *float64 `json:"faultStatus"`
+	PdWarnStatus *float64 `json:"pdWarnStatus"`
+	MpptProtectStatus *float64 `json:"mpptProtectStatus"`
+	Battery1WarnStatus *float64 `json:"battery1WarnStatus"`
+	Battery1ProtectStatus *float64 `json:"battery1ProtectStatus"`
+	AcCoupleWarnStatus *float64 `json:"acCoupleWarnStatus"`
+	AcCoupleProtectStatus *float64 `json:"acCoupleProtectStatus"`
 	Time time.Time `json:"time"`
 	CtSelfPower *float64 `json:"ctSelfPower"`
 	TotalHouseholdLoad *float64 `json:"totalHouseholdLoad"`
