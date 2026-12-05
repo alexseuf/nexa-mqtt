@@ -93,7 +93,9 @@ func TestNewEndpoint(t *testing.T) {
 	endpoint := NewEndpoint(Options{})
 
 	assert.Equal(t, models.EmptyParameterPayload(), endpoint.lastParameter)
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func TestSetDevices(t *testing.T) {
@@ -656,7 +658,9 @@ func Test_parametersSubscription_ChargingLimit(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_ChargingAndDischargeLimit(t *testing.T) {
@@ -687,7 +691,9 @@ func Test_parametersSubscription_ChargingAndDischargeLimit(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_ChargingLimitAndMode(t *testing.T) {
@@ -725,7 +731,9 @@ func Test_parametersSubscription_ChargingLimitAndMode(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_AllowGridCharging(t *testing.T) {
@@ -751,7 +759,9 @@ func Test_parametersSubscription_AllowGridCharging(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_GridConnectionControlAndAcCouplePowerControl(t *testing.T) {
@@ -783,7 +793,9 @@ func Test_parametersSubscription_GridConnectionControlAndAcCouplePowerControl(t 
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_AcCoupleEnable(t *testing.T) {
@@ -809,7 +821,9 @@ func Test_parametersSubscription_AcCoupleEnable(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_LightLoadEnable(t *testing.T) {
@@ -835,7 +849,9 @@ func Test_parametersSubscription_LightLoadEnable(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parametersSubscription_NeverPowerOff(t *testing.T) {
@@ -861,7 +877,9 @@ func Test_parametersSubscription_NeverPowerOff(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
 
 func Test_parameterSubscription_AntiBackflow(t *testing.T) {
@@ -887,5 +905,7 @@ func Test_parameterSubscription_AntiBackflow(t *testing.T) {
 	mockApplier.AssertExpectations(t)
 	mockClient.AssertExpectations(t)
 
+	endpoint.stateLock.Lock()
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
+	endpoint.stateLock.Unlock()
 }
