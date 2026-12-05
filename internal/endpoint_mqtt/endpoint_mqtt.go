@@ -239,3 +239,12 @@ func (e *Endpoint) PublishSmartMeter(device models.NoahDevicePayload, data model
  if err != nil { slog.Error("could not marshal smartmeter data", "error", err); return }
  e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix, device.Serial)+"/smartmeter", 1, false, string(b))
 }
+
+func (e *Endpoint) PublishSchedules(device models.NoahDevicePayload, schedules []map[string]*string) {
+	b, err := json.Marshal(schedules)
+	if err != nil {
+		slog.Error("could not marshal schedules", slog.String("error", err.Error()))
+		return
+	}
+	e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix, device.Serial)+"/schedules", 1, false, string(b))
+}
