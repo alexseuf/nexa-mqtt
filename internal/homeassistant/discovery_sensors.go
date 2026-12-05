@@ -266,6 +266,21 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 			},
 			{
 				CommonConfig: CommonConfig{
+					Name:        fmt.Sprintf("%s Power", name),
+					UniqueId:    fmt.Sprintf("%s_%s_%s", info.SerialNumber, name, "power"),
+					DeviceClass: DeviceClassPower,
+					Device:      device,
+					Origin:      origin,
+				},
+				StateConfig: StateConfig{
+					StateTopic:    pv.StateTopic,
+					ValueTemplate: "{{ (value_json.voltage | float * value_json.current | float) | round(2) if is_number(value_json.voltage) and is_number(value_json.current) else none }}",
+				},
+				StateClass:        StateClassMeasurement,
+				UnitOfMeasurement: UnitWatt,
+			},
+			{
+				CommonConfig: CommonConfig{
 					Name:        fmt.Sprintf("%s Temperature", name),
 					UniqueId:    fmt.Sprintf("%s_%s_%s", info.SerialNumber, name, "temp"),
 					DeviceClass: DeviceClassTemperature,
