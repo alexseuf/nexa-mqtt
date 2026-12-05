@@ -24,7 +24,7 @@ func collectEnergyFields(data any, path string, fields map[string][]any) {
    switch x.(type) {
    case map[string]any, []any: collectEnergyFields(x,next,fields)
    case float64, nil, bool: if energyField.MatchString(k) { fields[next]=append(fields[next],x) }
-   case string: if energyField.MatchString(k) && len(x)<=40 && regexp.MustCompile("^[0-9 .:+-]+$").MatchString(x) { fields[next]=append(fields[next],x) }
+   case string: s:=x.(string); if energyField.MatchString(k) && len(s)<=40 && regexp.MustCompile("^[0-9 .:+-]+$").MatchString(s) { fields[next]=append(fields[next],s) }
    }
   }
  case []any:
