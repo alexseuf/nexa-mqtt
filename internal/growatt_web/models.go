@@ -126,11 +126,11 @@ type GrowattNoahHistoryData struct {
 	SettableTimePeriod             int     `json:"settableTimePeriod"`
 	AcCoupleWarnStatus             int     `json:"acCoupleWarnStatus"`
 	AcCoupleProtectStatus          int     `json:"acCoupleProtectStatus"`
-	CtFlag                         int     `json:"ctFlag"`
-	TotalHouseholdLoad             float64 `json:"totalHouseholdLoad"`
+	CtFlag                         *int     `json:"ctFlag"`
+	TotalHouseholdLoad             *float64 `json:"totalHouseholdLoad"`
 	HouseholdLoadApartFromGroplug  float64 `json:"householdLoadApartFromGroplug"`
 	OnOffGrid                      int     `json:"onOffGrid"`
-	CtSelfPower                    float64 `json:"ctSelfPower"`
+	CtSelfPower                    *float64 `json:"ctSelfPower"`
 	PlugPower                      float64 `json:"plugPower"`
 	SocketPower                    int     `json:"socketPower"`
 	ChargeSocLimit                 int     `json:"chargeSocLimit"`
@@ -176,19 +176,19 @@ type GrowattNoahHistoryData struct {
 	EastronStatus                  int     `json:"eastronStatus"`
 	ForwardTotalActiveEnergy       float64 `json:"forwardTotalActiveEnergy"`
 	ReverseTotalActiveEnergy       float64 `json:"reverseTotalActiveEnergy"`
-	TotalActivePower               float64 `json:"totalActivePower"`
+	TotalActivePower               *float64 `json:"totalActivePower"`
 	TotalApparentPower             float64 `json:"totalApparentPower"`
-	PhaseAActivePower              float64 `json:"phaseAActivePower"`
+	PhaseAActivePower              *float64 `json:"phaseAActivePower"`
 	PhaseAApparentPower            float64 `json:"phaseAApparentPower"`
 	PhaseAVoltage                  float64 `json:"phaseAVoltage"`
 	PhaseACurrent                  float64 `json:"phaseACurrent"`
 	PhaseAPowerFactor              float64 `json:"phaseAPowerFactor"`
-	PhaseBActivePower              float64 `json:"phaseBActivePower"`
+	PhaseBActivePower              *float64 `json:"phaseBActivePower"`
 	PhaseBApparentPower            float64 `json:"phaseBApparentPower"`
 	PhaseBVoltage                  float64 `json:"phaseBVoltage"`
 	PhaseBCurrent                  float64 `json:"phaseBCurrent"`
 	PhaseBPowerFactor              float64 `json:"phaseBPowerFactor"`
-	PhaseCActivePower              float64 `json:"phaseCActivePower"`
+	PhaseCActivePower              *float64 `json:"phaseCActivePower"`
 	PhaseCApparentPower            float64 `json:"phaseCApparentPower"`
 	PhaseCVoltage                  float64 `json:"phaseCVoltage"`
 	PhaseCCurrent                  float64 `json:"phaseCCurrent"`
