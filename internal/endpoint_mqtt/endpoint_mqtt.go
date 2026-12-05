@@ -250,7 +250,19 @@ func (e *Endpoint) PublishSchedules(device models.NoahDevicePayload, schedules [
 }
 
 func (e *Endpoint) PublishV4Diagnostics(device models.NoahDevicePayload, data map[string]any) {
- b,err:=json.Marshal(data)
- if err!=nil {return}
- e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix,device.Serial)+"/v4diagnostics",1,false,string(b))
+	b, err := json.Marshal(data)
+	if err != nil {
+		slog.Error("V4 MQTT encoding failed", "error", err.Error())
+		return
+	}
+	token := e.opts.MqttClient.Publish(deviceStateTopic(e.opts.TopicPrefix, device.Serial)+"/v4diagnostics", 1, true, string(b))
+	if !token.WaitTimeout(10 * time.Second) {
+		slog.Warn("V4 MQTT publish acknowledgment timed out")
+		return
+	}
+	if err := token.Error(); err != nil {
+		slog.Error("V4 MQTT publish failed", "error", err.Error())
+		return
+	}
+	slog.Info("V4 MQTT publish acknowledged", "field_count", len(data))
 }

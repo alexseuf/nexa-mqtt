@@ -909,3 +909,14 @@ func Test_parameterSubscription_AntiBackflow(t *testing.T) {
 	assert.Equal(t, models.ParameterPayload{}, endpoint.newParameter)
 	endpoint.stateLock.Unlock()
 }
+
+func TestPublishV4Diagnostics(t *testing.T) {
+	client := new(MockMqttClient)
+	token := NewMockToken()
+	token.On("Error").Return(nil).Once()
+	client.On("Publish", "test/device123/v4diagnostics", byte(1), true, `{"activePowerPercent":0,"fwVersion":"230016"}`).Return(token).Once()
+	e := NewEndpoint(Options{MqttClient: client, TopicPrefix: "test"})
+	e.PublishV4Diagnostics(models.NoahDevicePayload{Serial: "device123"}, map[string]any{"fwVersion": "230016", "activePowerPercent": 0})
+	client.AssertExpectations(t)
+	token.AssertExpectations(t)
+}

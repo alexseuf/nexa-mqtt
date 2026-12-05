@@ -443,7 +443,11 @@ func (g *GrowattService) pollBatteryDetails(device models.NoahDevicePayload, las
 		} else {
 			historyData := history.Obj.Datas[0]
             v4Compare(device.Serial, map[string]float64{"totalBatteryPackSoc":float64(historyData.TotalBatteryPackSoc),"ppv":historyData.Ppv,"pac":historyData.Pac,"eacTotal":historyData.EacTotal,"eacToday":historyData.EacToday,"totalBatteryPackChargingPower":float64(historyData.TotalBatteryPackChargingPower)}, func(values map[string]any) {
- if publisher,ok:=g.endpoint.(interface { PublishV4Diagnostics(models.NoahDevicePayload,map[string]any) });ok {publisher.PublishV4Diagnostics(device,values)}
+ if publisher, ok := g.endpoint.(interface { PublishV4Diagnostics(models.NoahDevicePayload, map[string]any) }); ok {
+ publisher.PublishV4Diagnostics(device, values)
+ } else {
+ slog.Warn("V4 MQTT publisher unavailable")
+ }
  })
 
 			tm, err := time.ParseInLocation("2006-01-02 15:04:05", historyData.Time, g.opts.Location)
