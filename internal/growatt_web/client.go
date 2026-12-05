@@ -2,6 +2,7 @@ package growatt_web
 
 import (
 	"errors"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"math"
@@ -258,10 +259,28 @@ func (h *Client) SetNeverPowerOff(serialNumber string, enable int) error {
 }
 
  // Read-only logger register 76; use the existing authenticated HTTP session.
-func (c *Client) GetLoggerRSSI(serial string) (*float64, error) {
- var result struct { Msg string `json:"msg"`; Success string `json:"success"` }
+func (c *Client) GetLoggerRSSI(serial string, plantID int) (*float64, error) {
+ var list struct { Datas []map[string]json.RawMessage `json:"datas"` }
+ if err := c.client.postForm(c.serverUrl+"/device/getDatalogList", url.Values{"datalogSn":{serial},"plantId":{strconv.Itoa(plantID)},"currPage":{"1"}}, &list); err == nil {
+  for _, row := range list.Datas {
+   var sn string
+   for _, key := range []string{"datalogSn","dataLogSn","serialNum","sn"} { if json.Unmarshal(row[key], &sn)==nil && sn!="" { break } }
+   if !strings.EqualFold(sn,serial) { continue }
+   keys := make([]string,0,len(row))
+   for key := range row { keys=append(keys,key) }
+   slog.Debug("logger list matching row fields", "fields",keys)
+   for _, key := range []string{"rssi","wifiRssi","wifiSignal","signalStrength","signal","wifi_signal"} {
+    raw,ok:=row[key]; if !ok { continue }
+    var value string
+    if json.Unmarshal(raw,&value)!=nil { value=string(raw) }
+    if v,e:=parseLoggerRSSI(value); e==nil { return v,nil }
+   }
+  }
+  slog.Debug("logger list RSSI not found", "rows",len(list.Datas))
+ } else { slog.Debug("logger list unavailable","error",err.Error()) }
+ var result struct { Msg string `json:"msg"`; Success bool `json:"success"` }
  if err := c.client.postForm(c.serverUrl+"/ftp.do", url.Values{"action":{"readDatalogParam"}, "dataLogSn":{serial}, "paramType":{"set_any_reg"}, "addr":{"76"}}, &result); err != nil { return nil, err }
- if !strings.EqualFold(result.Success,"ok") { return nil, errors.New("logger register read unsuccessful") }
+ if !result.Success { return nil, fmt.Errorf("logger register read unsuccessful: %s",result.Msg) }
  return parseLoggerRSSI(result.Msg)
 }
 func parseLoggerRSSI(raw string) (*float64,error) {
