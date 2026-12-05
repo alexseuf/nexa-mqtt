@@ -2883,6 +2883,53 @@
               ]
             }
           }
+        },
+        {
+          "type": "entities",
+          "title": "Geräte- und Kommunikationsdiagnose",
+          "show_header_toggle": false,
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_main_firmware",
+              "name": "Hauptcontroller-Firmware"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_bms_firmware",
+              "name": "BMS-Firmware"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_mppt_firmware",
+              "name": "MPPT-Firmware"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_power_electronics_firmware",
+              "name": "Leistungselektronik-Firmware"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_last_device_update",
+              "name": "Letzte Geräteaktualisierung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_data_age_at_poll",
+              "name": "Messdatenalter bei Abfrage"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_communication_status",
+              "name": "Kommunikationsstatus"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_grid_to_device_raw",
+              "name": "Netz → NEXA (Rohwert)"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_device_to_grid_raw",
+              "name": "NEXA → Netz (Rohwert)"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___v4_active_power_setpoint",
+              "name": "Wirkleistungsvorgabe"
+            }
+          ]
         }
       ]
     },
