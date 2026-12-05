@@ -42,7 +42,7 @@ func v4Compare(serial string, web map[string]float64) {
     if json.Unmarshal(envelope.Data,&data)==nil {
      found := map[string][]float64{}
      collectV4Numbers(data,web,found)
-     attrs=append(attrs,"web_values",web,"v4_values",found)
+     attrs=append(attrs,"web_values",web,"v4_values",found,"diagnostics",v4DiagnosticFields(endpoint,data))
     }
    }
    slog.Info("V4 shadow comparison",attrs...)
@@ -60,4 +60,34 @@ func collectV4Numbers(data any, allowed map[string]float64, found map[string][]f
  case []any:
   for _,v:=range x {collectV4Numbers(v,allowed,found)}
  }
+}
+
+ // Allowlisted fields only: no serial numbers, account data or arbitrary server text.
+func v4DiagnosticFields(endpoint string, data any) map[string][]any {
+ out := map[string][]any{}
+ if endpoint=="readPower" {
+  if n,ok:=data.(float64);ok {out["activePowerPercent"]=[]any{n}}
+  return out
+ }
+ allowed:=map[string]bool{}
+ for _,k:=range []string{"gridToDevicePower","deviceToGridPower","lastUpdateTime","lastUpdateTimeText","sysTime","lost","fwVersion","bmsVersion","mpptVersion","pdVersion","componentPower","smartSocketPower","defaultPower","defaultAcCouplePower","associatedInvManAndModel","eastronAmmeterControlPair","chargingSocHighLimit","chargingSocLowLimit","allowGridCharging","gridConnectionControl","time","timeStr","utcTime","batChargeToday","batDischargeToday","forwardTotalActiveEnergy","reverseTotalActiveEnergy"} {allowed[strings.ToLower(k)]=true}
+ var walk func(any)
+ walk=func(v any) {
+  switch x:=v.(type) {
+  case map[string]any:
+   for k,val:=range x {
+    if allowed[strings.ToLower(k)] && len(out[k])<8 {
+     switch n:=val.(type) {
+     case float64,bool: out[k]=append(out[k],n)
+     case string:
+      if len(n)<=40 && strings.Trim(n,"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-.:+ TZ_")=="" {out[k]=append(out[k],n)}
+     }
+    }
+    walk(val)
+   }
+  case []any: for _,val:=range x {walk(val)}
+  }
+ }
+ walk(data)
+ return out
 }
