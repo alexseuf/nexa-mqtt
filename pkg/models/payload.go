@@ -184,6 +184,10 @@ type NoahDeviceBatteryPayload struct {
 }
 
 type SmartMeterPayload struct {
+	ReverseTotalActiveEnergy *float64 `json:"reverseTotalActiveEnergy"`
+	ForwardTotalActiveEnergy *float64 `json:"forwardTotalActiveEnergy"`
+	BatDischargeToday *float64 `json:"batDischargeToday"`
+	BatChargeToday *float64 `json:"batChargeToday"`
 	WifiRSSI *float64 `json:"wifiRssi"`
 	MaxCellVoltage *float64 `json:"maxCellVoltage"`
 	MinCellVoltage *float64 `json:"minCellVoltage"`

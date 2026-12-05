@@ -245,8 +245,10 @@ type GrowattNoahHistoryData struct {
 	PhaseCReactiveEnergy           float64 `json:"phaseCReactiveEnergy"`
 	EastronFlag                    int     `json:"eastronFlag"`
 	EastronStatus                  int     `json:"eastronStatus"`
-	ForwardTotalActiveEnergy       float64 `json:"forwardTotalActiveEnergy"`
-	ReverseTotalActiveEnergy       float64 `json:"reverseTotalActiveEnergy"`
+	BatChargeToday *float64 `json:"batChargeToday"`
+	BatDischargeToday *float64 `json:"batDischargeToday"`
+	ForwardTotalActiveEnergy       *float64 `json:"forwardTotalActiveEnergy"`
+	ReverseTotalActiveEnergy       *float64 `json:"reverseTotalActiveEnergy"`
 	TotalActivePower               *float64 `json:"totalActivePower"`
 	TotalApparentPower             float64 `json:"totalApparentPower"`
 	PhaseAActivePower              *float64 `json:"phaseAActivePower"`
