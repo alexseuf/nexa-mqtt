@@ -431,6 +431,7 @@ func (g *GrowattService) pollParameterData(device models.NoahDevicePayload) {
 }
 
 func (g *GrowattService) pollBatteryDetails(device models.NoahDevicePayload, lastTimestamp time.Time) time.Time {
+	g.client.energyProbe(device.PlantId, device.Serial)
 
 	if history, err := g.client.GetNoahHistory(device.Serial, "", ""); err != nil {
 		slog.Error("could not get device history", slog.String("error", err.Error()), slog.String("device", device.Serial))
