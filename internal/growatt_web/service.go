@@ -406,6 +406,22 @@ func (g *GrowattService) pollParameterData(device models.NoahDevicePayload) {
 			g.health.UpdateError(device.Serial, fmt.Errorf("no devices available"))
 		} else {
 			paramPayload := parameterPayload(details.Datas[0])
+			schedules := []map[string]*string{
+				{"enable": details.Datas[0].Time1Enable, "mode": details.Datas[0].Time1Mode, "start": details.Datas[0].Time1Start, "end": details.Datas[0].Time1End, "power": details.Datas[0].Time1Power, "chargePower": details.Datas[0].Time1ChargePower, "repeat": details.Datas[0].Time1Repeat},
+				{"enable": details.Datas[0].Time2Enable, "mode": details.Datas[0].Time2Mode, "start": details.Datas[0].Time2Start, "end": details.Datas[0].Time2End, "power": details.Datas[0].Time2Power, "chargePower": details.Datas[0].Time2ChargePower, "repeat": details.Datas[0].Time2Repeat},
+				{"enable": details.Datas[0].Time3Enable, "mode": details.Datas[0].Time3Mode, "start": details.Datas[0].Time3Start, "end": details.Datas[0].Time3End, "power": details.Datas[0].Time3Power, "chargePower": details.Datas[0].Time3ChargePower, "repeat": details.Datas[0].Time3Repeat},
+				{"enable": details.Datas[0].Time4Enable, "mode": details.Datas[0].Time4Mode, "start": details.Datas[0].Time4Start, "end": details.Datas[0].Time4End, "power": details.Datas[0].Time4Power, "chargePower": details.Datas[0].Time4ChargePower, "repeat": details.Datas[0].Time4Repeat},
+				{"enable": details.Datas[0].Time5Enable, "mode": details.Datas[0].Time5Mode, "start": details.Datas[0].Time5Start, "end": details.Datas[0].Time5End, "power": details.Datas[0].Time5Power, "chargePower": details.Datas[0].Time5ChargePower, "repeat": details.Datas[0].Time5Repeat},
+				{"enable": details.Datas[0].Time6Enable, "mode": details.Datas[0].Time6Mode, "start": details.Datas[0].Time6Start, "end": details.Datas[0].Time6End, "power": details.Datas[0].Time6Power, "chargePower": details.Datas[0].Time6ChargePower, "repeat": details.Datas[0].Time6Repeat},
+				{"enable": details.Datas[0].Time7Enable, "mode": details.Datas[0].Time7Mode, "start": details.Datas[0].Time7Start, "end": details.Datas[0].Time7End, "power": details.Datas[0].Time7Power, "chargePower": details.Datas[0].Time7ChargePower, "repeat": details.Datas[0].Time7Repeat},
+				{"enable": details.Datas[0].Time8Enable, "mode": details.Datas[0].Time8Mode, "start": details.Datas[0].Time8Start, "end": details.Datas[0].Time8End, "power": details.Datas[0].Time8Power, "chargePower": details.Datas[0].Time8ChargePower, "repeat": details.Datas[0].Time8Repeat},
+				{"enable": details.Datas[0].Time9Enable, "mode": details.Datas[0].Time9Mode, "start": details.Datas[0].Time9Start, "end": details.Datas[0].Time9End, "power": details.Datas[0].Time9Power, "chargePower": details.Datas[0].Time9ChargePower, "repeat": details.Datas[0].Time9Repeat},
+			}
+			slog.Debug("Growatt schedule parameters", slog.Any("schedules", schedules))
+			if publisher, ok := g.endpoint.(interface { PublishSchedules(models.NoahDevicePayload, []map[string]*string) }); ok {
+				publisher.PublishSchedules(device, schedules)
+			}
+
 
 			g.endpoint.PublishParameterData(device, paramPayload)
 			g.health.UpdateSuccess(device.Serial)
