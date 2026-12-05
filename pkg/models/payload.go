@@ -182,3 +182,14 @@ type NoahDevicePayload struct {
 type NoahDeviceBatteryPayload struct {
 	Alias string `json:"alias"`
 }
+
+type SmartMeterPayload struct {
+	Time time.Time `json:"time"`
+	CtSelfPower *float64 `json:"ctSelfPower"`
+	TotalHouseholdLoad *float64 `json:"totalHouseholdLoad"`
+	CtFlag *int `json:"ctFlag"`
+	TotalActivePower *float64 `json:"totalActivePower"`
+	PhaseAActivePower *float64 `json:"phaseAActivePower"`
+	PhaseBActivePower *float64 `json:"phaseBActivePower"`
+	PhaseCActivePower *float64 `json:"phaseCActivePower"`
+}
