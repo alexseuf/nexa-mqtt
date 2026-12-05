@@ -15,3 +15,18 @@ jobs:
           go-version-file: go.mod
       - run: go test ./...
       - run: go build ./...
+  trigger-addon:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger add-on build for tested commit
+        env:
+          WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$WORKFLOW_PAT" ]; then
+            echo "::error::Configure WORKFLOW_PAT with contents write access to alexseuf/hassio-addons"
+            exit 1
+          fi
+          jq -n --arg sha "$SOURCE_SHA" '{event_type:"nexa-tested",client_payload:{sha:$sha}}' | curl --fail-with-body -sS -X POST -H "Authorization: Bearer $WORKFLOW_PAT" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/alexseuf/hassio-addons/dispatches --data-binary @-
