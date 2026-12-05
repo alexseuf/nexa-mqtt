@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"nexa-mqtt/internal/misc"
 	"strings"
+	"strconv"
 	"time"
 )
 
@@ -254,4 +255,17 @@ func (h *Client) SetNeverPowerOff(serialNumber string, enable int) error {
 		return errors.New("enable must be 0 or 1")
 	}
 	return h.tcpset(serialNumber, "never_power_off", fmt.Sprintf("%d", enable))
+}
+
+ // Read-only logger register 76; use the existing authenticated HTTP session.
+func (c *Client) GetLoggerRSSI(serial string) (*float64, error) {
+ var result struct { Msg string `json:"msg"`; Success string `json:"success"` }
+ if err := c.client.postForm(c.serverUrl+"/ftp.do", url.Values{"action":{"readDatalogParam"}, "dataLogSn":{serial}, "paramType":{"set_any_reg"}, "addr":{"76"}}, &result); err != nil { return nil, err }
+ if !strings.EqualFold(result.Success,"ok") { return nil, errors.New("logger register read unsuccessful") }
+ return parseLoggerRSSI(result.Msg)
+}
+func parseLoggerRSSI(raw string) (*float64,error) {
+ v,err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(raw),"dBm")),64)
+ if err != nil || math.IsNaN(v) || v < -120 || v >= 0 { return nil, errors.New("invalid logger RSSI") }
+ return &v,nil
 }

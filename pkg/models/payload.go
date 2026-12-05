@@ -184,6 +184,7 @@ type NoahDeviceBatteryPayload struct {
 }
 
 type SmartMeterPayload struct {
+	WifiRSSI *float64 `json:"wifiRssi"`
 	MaxCellVoltage *float64 `json:"maxCellVoltage"`
 	MinCellVoltage *float64 `json:"minCellVoltage"`
 	BatteryCycles *float64 `json:"batteryCycles"`

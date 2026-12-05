@@ -318,6 +318,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 		{"offGridCurrent", "Off Grid Current", "A"},
 		{"offGridPower", "Off Grid Power", "W"},
 		{"wifiStatus", "WiFi Status", ""},
+		{"wifiRssi", "WiFi RSSI", "dBm"},
 		{"pdFaultStatus", "Power Electronics Fault Status", ""},
 		{"faultStatus", "Fault Status", ""},
 		{"pdWarnStatus", "Power Electronics Warning Status", ""},
