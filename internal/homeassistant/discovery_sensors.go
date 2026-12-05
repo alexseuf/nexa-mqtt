@@ -327,7 +327,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 		{"acCoupleWarnStatus", "AC Couple Warning Status", ""},
 		{"acCoupleProtectStatus", "AC Couple Protection Status", ""},
 	} {
-		sensor := Sensor{CommonConfig: CommonConfig{Name: field.name, UniqueId: info.SerialNumber + "_diagnostic_" + field.key, Device: device, Origin: origin}, StateConfig: StateConfig{StateTopic: info.StateTopic()+"/smartmeter", ValueTemplate: fmt.Sprintf("{{ value_json.%s if value_json.%s is defined and value_json.%s is not none else none }}", field.key, field.key, field.key)}, UnitOfMeasurement: field.unit}
+		sensor := Sensor{CommonConfig: CommonConfig{Name: field.name, UniqueId: info.SerialNumber + "_diagnostic_" + field.key, Device: device, Origin: origin}, StateConfig: StateConfig{StateTopic: info.StateTopic()+"/smartmeter", ValueTemplate: fmt.Sprintf("{{ value_json.%s if value_json.%s is defined and value_json.%s is not none else none }}", field.key, field.key, field.key)}, UnitOfMeasurement: Unit(field.unit)}
 		if field.unit != "" { sensor.StateClass = StateClassMeasurement }
 		sensors = append(sensors, sensor)
 	}
