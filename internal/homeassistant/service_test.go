@@ -314,6 +314,9 @@ func setupPVTopics(mockClient *MockMqttClient, serial string, name string) {
 		r.Replace("homeassistant/sensor/nexa_$SERIAL/$PVCurrent/config"),
 		r.Replace(`{"name":"$PV Current","unique_id":"$SERIAL_$PV_current","device_class":"current","device":{"identifiers":["nexa_$SERIAL"],"manufacturer":"Growatt","serial_number":"$SERIAL"},"origin":{"name":"nexa-mqtt","sw_version":"version","support_url":"https://github.com/mgerczuk/nexa-mqtt"},"availability_topic":"test/availability","state_topic":"test/$SERIAL/$PV","value_template":"{{ value_json.current }}","state_class":"measurement","unit_of_measurement":"A"}`))
 	mockClient.OnPublish(
+		r.Replace("homeassistant/sensor/nexa_$SERIAL/$PVPower/config"),
+		r.Replace(`{"name":"$PV Power","unique_id":"$SERIAL_$PV_power","device_class":"power","device":{"identifiers":["nexa_$SERIAL"],"manufacturer":"Growatt","serial_number":"$SERIAL"},"origin":{"name":"nexa-mqtt","sw_version":"version","support_url":"https://github.com/mgerczuk/nexa-mqtt"},"availability_topic":"test/availability","state_topic":"test/$SERIAL/$PV","value_template":"{{ (value_json.voltage | float * value_json.current | float) | round(2) if is_number(value_json.voltage) and is_number(value_json.current) else none }}","state_class":"measurement","unit_of_measurement":"W"}`))
+	mockClient.OnPublish(
 		r.Replace("homeassistant/sensor/nexa_$SERIAL/$PVTemperature/config"),
 		r.Replace(`{"name":"$PV Temperature","unique_id":"$SERIAL_$PV_temp","device_class":"temperature","device":{"identifiers":["nexa_$SERIAL"],"manufacturer":"Growatt","serial_number":"$SERIAL"},"origin":{"name":"nexa-mqtt","sw_version":"version","support_url":"https://github.com/mgerczuk/nexa-mqtt"},"availability_topic":"test/availability","state_topic":"test/$SERIAL/$PV","value_template":"{{ value_json.temp }}","state_class":"measurement","unit_of_measurement":"°C"}`))
 }
