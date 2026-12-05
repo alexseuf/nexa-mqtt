@@ -266,10 +266,14 @@ func (c *Client) GetLoggerRSSI(serial string, plantID int) (*float64, error) {
    var sn string
    for _, key := range []string{"datalogSn","dataLogSn","serialNum","sn"} { if json.Unmarshal(row[key], &sn)==nil && sn!="" { break } }
    if !strings.EqualFold(sn,serial) { continue }
+   var wirelessType, lost string
+   _ = json.Unmarshal(row["wirelessType"], &wirelessType)
+   _ = json.Unmarshal(row["lost"], &lost)
+   if !strings.EqualFold(wirelessType,"Wifi") || lost != "false" { continue }
    keys := make([]string,0,len(row))
    for key := range row { keys=append(keys,key) }
    slog.Debug("logger list matching row fields", "fields",keys)
-   for _, key := range []string{"rssi","wifiRssi","wifiSignal","signalStrength","signal","wifi_signal"} {
+   for _, key := range []string{"simSignal","rssi","wifiRssi","wifiSignal","signalStrength","signal","wifi_signal"} {
     raw,ok:=row[key]; if !ok { continue }
     var value string
     if json.Unmarshal(raw,&value)!=nil { value=string(raw) }
