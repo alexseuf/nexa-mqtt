@@ -1,0 +1,3215 @@
+{
+  "title": "Nexa 2000",
+  "views": [
+    {
+      "title": "Aktuelle Werte",
+      "path": "aktuelle-werte",
+      "icon": "mdi:solar-power",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Energiefluss (aktuell)",
+              "subtitle": "Haushaltslast direkt vom Smartmeter; Einspeiserichtung noch zu validieren"
+            },
+            {
+              "type": "custom:power-flow-card-plus",
+              "entities": {
+                "solar": {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power"
+                },
+                "battery": {
+                  "entity": {
+                    "consumption": "sensor.__NEXA_PREFIX___discharge_power",
+                    "production": "sensor.__NEXA_PREFIX___charging_power"
+                  },
+                  "state_of_charge": "sensor.__NEXA_PREFIX___soc"
+                },
+                "home": {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "override_state": true
+                },
+                "grid": {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power"
+                }
+              },
+              "watt_threshold": 1000
+            },
+            {
+              "type": "grid",
+              "columns": 2,
+              "square": false,
+              "cards": [
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "icon": "mdi:solar-power",
+                  "icon_color": "amber"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "Batterie SOC",
+                  "icon": "mdi:battery",
+                  "icon_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "icon": "mdi:battery-charging",
+                  "icon_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC-Leistung",
+                  "icon": "mdi:flash",
+                  "icon_color": "blue"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___working_mode",
+                  "name": "Betriebsmodus",
+                  "icon": "mdi:cog",
+                  "icon_color": "blue"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___bat0_temperature",
+                  "name": "Batterietemperatur",
+                  "icon": "mdi:thermometer",
+                  "icon_color": "orange"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Haushaltslast",
+                  "icon": "mdi:home-lightning-bolt",
+                  "icon_color": "blue"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "icon": "mdi:battery-minus",
+                  "icon_color": "blue"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "Netzleistung (CT)",
+                  "icon": "mdi:transmission-tower",
+                  "icon_color": "blue"
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Leistungsverlauf – letzte 24 Stunden"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Verbrauch",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "CT-Leistung",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC",
+                  "color": "#8e44ad",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterie – SOC und Lade-/Entladeleistung"
+              },
+              "graph_span": "24h",
+              "yaxis": [
+                {
+                  "id": "soc",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "SOC [%]"
+                    }
+                  }
+                },
+                {
+                  "id": "power",
+                  "opposite": true,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "Leistung [W]"
+                    }
+                  }
+                }
+              ],
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "SOC",
+                  "yaxis_id": "soc",
+                  "color": "#16a34a",
+                  "type": "line",
+                  "stroke_width": 3,
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "color": "#eab308",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  },
+                  "yaxis_id": "power",
+                  "stroke_width": 2
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "color": "#3b82f6",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  },
+                  "yaxis_id": "power",
+                  "transform": "return x === null ? null : -Math.abs(x);",
+                  "stroke_width": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Historische Werte",
+      "path": "historische-werte",
+      "icon": "mdi:chart-line",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Historische Werte",
+              "subtitle": "24h"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "start",
+              "chips": [
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "24 Stunden",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historische-werte"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "7 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-7"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "30 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-30"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "12 Monate",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-365"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Leistung"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Verbrauch",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "CT-Leistung",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC",
+                  "color": "#8e44ad",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "history-graph",
+              "title": "Diagnose – Verbindungs- und Betriebsstatus",
+              "hours_to_show": 24,
+              "entities": [
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___api_health",
+                  "name": "API Health"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___connectivity",
+                  "name": "Connectivity"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___heating",
+                  "name": "Heizung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_flag",
+                  "name": "CT Flag"
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "WLAN-Signalstärke"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                },
+                "annotations": {
+                  "yaxis": [
+                    {
+                      "y": -60,
+                      "y2": -40,
+                      "fillColor": "#16a34a",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -80,
+                      "y2": -60,
+                      "fillColor": "#eab308",
+                      "opacity": 0.12,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -90,
+                      "y2": -80,
+                      "fillColor": "#dc2626",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    }
+                  ]
+                }
+              },
+              "yaxis": [
+                {
+                  "min": -90,
+                  "max": -40,
+                  "decimals": 0,
+                  "apex_config": {
+                    "tickAmount": 5,
+                    "title": {
+                      "text": "RSSI [dBm]"
+                    }
+                  }
+                }
+              ],
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+                  "name": "RSSI",
+                  "color": "#0891b2",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min",
+                    "fill": "null"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterie – SOC und Lade-/Entladeleistung"
+              },
+              "graph_span": "24h",
+              "yaxis": [
+                {
+                  "id": "soc",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "SOC [%]"
+                    }
+                  }
+                },
+                {
+                  "id": "power",
+                  "opposite": true,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "Leistung [W]"
+                    }
+                  }
+                }
+              ],
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "SOC",
+                  "yaxis_id": "soc",
+                  "color": "#16a34a",
+                  "type": "line",
+                  "stroke_width": 3,
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "color": "#eab308",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  },
+                  "yaxis_id": "power",
+                  "stroke_width": 2
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "color": "#3b82f6",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  },
+                  "yaxis_id": "power",
+                  "transform": "return x === null ? null : -Math.abs(x);",
+                  "stroke_width": 2
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterietemperatur"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___bat0_temperature",
+                  "name": "Temperatur",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "MPPT-Leistung"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Spannungen"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_voltage",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_voltage",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_voltage",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_voltage",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Ströme"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_current",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_current",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_current",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_current",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Summierte Werte",
+      "path": "summierte-werte",
+      "icon": "mdi:chart-bar",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "PV-Ertrag",
+              "subtitle": "Nur vorhandene Energiezähler; keine geschätzten Netzenergien"
+            },
+            {
+              "type": "grid",
+              "columns": 2,
+              "square": false,
+              "cards": [
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___generation_today",
+                  "name": "Tagesertrag",
+                  "icon": "mdi:solar-power",
+                  "icon_color": "amber"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___generation_total",
+                  "name": "Gesamtertrag",
+                  "icon": "mdi:counter",
+                  "icon_color": "amber"
+                }
+              ]
+            },
+            {
+              "type": "statistics-graph",
+              "title": "Täglicher PV-Ertrag",
+              "entities": [
+                "sensor.__NEXA_PREFIX___generation_total"
+              ],
+              "stat_types": [
+                "change"
+              ],
+              "period": "day",
+              "days_to_show": 14,
+              "chart_type": "bar"
+            },
+            {
+              "type": "statistics-graph",
+              "title": "Monatlicher PV-Ertrag",
+              "entities": [
+                "sensor.__NEXA_PREFIX___generation_total"
+              ],
+              "stat_types": [
+                "change"
+              ],
+              "period": "month",
+              "days_to_show": 365,
+              "chart_type": "bar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "PV & MPPT",
+      "path": "pv-mppt",
+      "icon": "mdi:solar-panel",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Vier PV-Eingänge",
+              "subtitle": "Leistung = Spannung × Strom"
+            },
+            {
+              "type": "entities",
+              "title": "MPPT 1",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "Leistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_voltage",
+                  "name": "Spannung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_current",
+                  "name": "Strom"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_temperature",
+                  "name": "Temperatur"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_timestamp",
+                  "name": "Messzeit"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "MPPT 2",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "Leistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_voltage",
+                  "name": "Spannung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_current",
+                  "name": "Strom"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_temperature",
+                  "name": "Temperatur"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_timestamp",
+                  "name": "Messzeit"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "MPPT 3",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "Leistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_voltage",
+                  "name": "Spannung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_current",
+                  "name": "Strom"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_temperature",
+                  "name": "Temperatur"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_timestamp",
+                  "name": "Messzeit"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "MPPT 4",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "Leistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_voltage",
+                  "name": "Spannung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_current",
+                  "name": "Strom"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_temperature",
+                  "name": "Temperatur"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_timestamp",
+                  "name": "Messzeit"
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "MPPT-Leistungen"
+              },
+              "graph_span": "24h",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "5min"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Einstellungen",
+      "path": "einstellungen",
+      "icon": "mdi:cog",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "NEXA Einstellungen"
+            },
+            {
+              "type": "entities",
+              "title": "Betrieb und Grenzen",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___working_mode",
+                  "name": "Aktiver Betriebsmodus"
+                },
+                {
+                  "entity": "select.__NEXA_PREFIX___default_mode",
+                  "name": "Standardmodus"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___default_ac_output_power",
+                  "name": "Default AC Output Power"
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "title": "Batterie – Ladebereich",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "number.__NEXA_PREFIX___discharge_limit",
+                      "name": "Entladegrenze"
+                    },
+                    {
+                      "entity": "number.__NEXA_PREFIX___charging_limit",
+                      "name": "Ladegrenze"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "{% set l = states('number.__NEXA_PREFIX___discharge_limit') | float(none) %}\n{% set h = states('number.__NEXA_PREFIX___charging_limit') | float(none) %}\n{% set n = states('sensor.__NEXA_PREFIX___number_of_batteries') | int(0) %}\n{% if l is not none and h is not none and 0 <= l <= h <= 100 and n > 0 %}\n{% set cap = n * 2.048 %}\nNutzbare nominale Kapazität\n\n## {{ ('%.2f' | format(cap*(h-l)/100)) | replace('.', ',') }} kWh\n\n**{{ (h-l) | round(0) | int }} % nutzbarer Ladebereich**\n\n| | |\n|---|---:|\n| Installierte Kapazität | {{ ('%.3f' | format(cap)) | replace('.', ',') }} kWh |\n| Reservierte Kapazität | {{ ('%.2f' | format(cap*(100-h+l)/100)) | replace('.', ',') }} kWh |\n| Batteriemodule | {{ n }} |\n\n{% else %}\nKapazität nicht verfügbar.\n{% endif %}"
+                }
+              ]
+            },
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Schalter"
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___accouplepowercontrol",
+                      "name": "Power+ Funktion",
+                      "icon": "mdi:flash"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "Erhöht laut bisheriger API-Zuordnung die maximale AC-Ausgangsleistung von 800 auf 1.000 W. Firmware-Zuordnung noch nicht bestätigt."
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___allowgridcharging",
+                      "name": "AllowGridCharging"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "Erlaubt AC-Ladung der Batterie, auch aus Überschüssen anderer PV-Wechselrichter."
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___antibackflowenable",
+                      "name": "AntiBackflowEnable"
+                    },
+                    {
+                      "entity": "number.__NEXA_PREFIX___anti_backflow_power_percentage",
+                      "name": "Einspeisegrenze"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "Aktiviert die Einspeisebegrenzung über den Smartmeter."
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___gridconnectioncontrol",
+                      "name": "Inselbetrieb",
+                      "icon": "mdi:transmission-tower-off"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "AUS: Netzparallelbetrieb (On-Grid). EIN: Inselbetrieb (Off-Grid). Zuordnung zur aktuellen Firmware noch nicht praktisch bestätigt."
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___lightloadenable",
+                      "name": "LightLoadEnable"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "Hält den AC-Ausgang bei kleinen Lasten aktiv (vermutete API-Zuordnung)."
+                }
+              ]
+            },
+            {
+              "type": "custom:stack-in-card",
+              "mode": "vertical",
+              "cards": [
+                {
+                  "type": "entities",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "switch.__NEXA_PREFIX___neverpoweroff",
+                      "name": "NeverPowerOff"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "Verhindert das vollständige Abschalten bei bestehendem Netzanschluss; kann den Standby-Verbrauch erhöhen."
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Diagnose und Smartmeter",
+              "entities": [
+                "binary_sensor.__NEXA_PREFIX___api_health",
+                "binary_sensor.__NEXA_PREFIX___connectivity",
+                "binary_sensor.__NEXA_PREFIX___heating",
+                "sensor.__NEXA_PREFIX___ct_flag",
+                "sensor.__NEXA_PREFIX___ct_self_power",
+                "sensor.__NEXA_PREFIX___total_active_power",
+                "sensor.__NEXA_PREFIX___total_household_load",
+                "sensor.__NEXA_PREFIX___phase_a_active_power",
+                "sensor.__NEXA_PREFIX___phase_b_active_power",
+                "sensor.__NEXA_PREFIX___phase_c_active_power"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "7 Tage",
+      "path": "historie-7",
+      "icon": "mdi:chart-line",
+      "type": "panel",
+      "subview": true,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Historische Werte",
+              "subtitle": "7d"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "start",
+              "chips": [
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "24 Stunden",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historische-werte"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "7 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-7"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "30 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-30"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "12 Monate",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-365"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Leistung"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Verbrauch",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "CT-Leistung",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC",
+                  "color": "#8e44ad",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "WLAN-Signalstärke"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                },
+                "annotations": {
+                  "yaxis": [
+                    {
+                      "y": -60,
+                      "y2": -40,
+                      "fillColor": "#16a34a",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -80,
+                      "y2": -60,
+                      "fillColor": "#eab308",
+                      "opacity": 0.12,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -90,
+                      "y2": -80,
+                      "fillColor": "#dc2626",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    }
+                  ]
+                }
+              },
+              "yaxis": [
+                {
+                  "min": -90,
+                  "max": -40,
+                  "decimals": 0,
+                  "apex_config": {
+                    "tickAmount": 5,
+                    "title": {
+                      "text": "RSSI [dBm]"
+                    }
+                  }
+                }
+              ],
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+                  "name": "RSSI",
+                  "color": "#0891b2",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min",
+                    "fill": "null"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterie – SOC und Lade-/Entladeleistung"
+              },
+              "graph_span": "7d",
+              "yaxis": [
+                {
+                  "id": "soc",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "SOC [%]"
+                    }
+                  }
+                },
+                {
+                  "id": "power",
+                  "opposite": true,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "Leistung [W]"
+                    }
+                  }
+                }
+              ],
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "SOC",
+                  "yaxis_id": "soc",
+                  "color": "#16a34a",
+                  "type": "line",
+                  "stroke_width": 3,
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "color": "#eab308",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  },
+                  "yaxis_id": "power",
+                  "stroke_width": 2
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "color": "#3b82f6",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  },
+                  "yaxis_id": "power",
+                  "transform": "return x === null ? null : -Math.abs(x);",
+                  "stroke_width": 2
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterietemperatur"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___bat0_temperature",
+                  "name": "Temperatur",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "MPPT-Leistung"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Spannungen"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_voltage",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_voltage",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_voltage",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_voltage",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Ströme"
+              },
+              "graph_span": "7d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_current",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_current",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_current",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_current",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "30min"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "30 Tage",
+      "path": "historie-30",
+      "icon": "mdi:chart-line",
+      "type": "panel",
+      "subview": true,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Historische Werte",
+              "subtitle": "30d"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "start",
+              "chips": [
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "24 Stunden",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historische-werte"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "7 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-7"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "30 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-30"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "12 Monate",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-365"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Leistung"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Verbrauch",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "CT-Leistung",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC",
+                  "color": "#8e44ad",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "WLAN-Signalstärke"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                },
+                "annotations": {
+                  "yaxis": [
+                    {
+                      "y": -60,
+                      "y2": -40,
+                      "fillColor": "#16a34a",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -80,
+                      "y2": -60,
+                      "fillColor": "#eab308",
+                      "opacity": 0.12,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -90,
+                      "y2": -80,
+                      "fillColor": "#dc2626",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    }
+                  ]
+                }
+              },
+              "yaxis": [
+                {
+                  "min": -90,
+                  "max": -40,
+                  "decimals": 0,
+                  "apex_config": {
+                    "tickAmount": 5,
+                    "title": {
+                      "text": "RSSI [dBm]"
+                    }
+                  }
+                }
+              ],
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+                  "name": "RSSI",
+                  "color": "#0891b2",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h",
+                    "fill": "null"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterie – SOC und Lade-/Entladeleistung"
+              },
+              "graph_span": "30d",
+              "yaxis": [
+                {
+                  "id": "soc",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "SOC [%]"
+                    }
+                  }
+                },
+                {
+                  "id": "power",
+                  "opposite": true,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "Leistung [W]"
+                    }
+                  }
+                }
+              ],
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "SOC",
+                  "yaxis_id": "soc",
+                  "color": "#16a34a",
+                  "type": "line",
+                  "stroke_width": 3,
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "color": "#eab308",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  },
+                  "yaxis_id": "power",
+                  "stroke_width": 2
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "color": "#3b82f6",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  },
+                  "yaxis_id": "power",
+                  "transform": "return x === null ? null : -Math.abs(x);",
+                  "stroke_width": 2
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterietemperatur"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___bat0_temperature",
+                  "name": "Temperatur",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "MPPT-Leistung"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Spannungen"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_voltage",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_voltage",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_voltage",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_voltage",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Ströme"
+              },
+              "graph_span": "30d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_current",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_current",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_current",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_current",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "2h"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "12 Monate",
+      "path": "historie-365",
+      "icon": "mdi:chart-line",
+      "type": "panel",
+      "subview": true,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Historische Werte",
+              "subtitle": "365d"
+            },
+            {
+              "type": "custom:mushroom-chips-card",
+              "alignment": "start",
+              "chips": [
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "24 Stunden",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historische-werte"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "7 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-7"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "30 Tage",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-30"
+                  }
+                },
+                {
+                  "type": "template",
+                  "icon": "mdi:calendar",
+                  "content": "12 Monate",
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/nexa-2000/historie-365"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Leistung"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___solar_power",
+                  "name": "PV",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___total_household_load",
+                  "name": "Verbrauch",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_self_power",
+                  "name": "CT-Leistung",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ac_power",
+                  "name": "AC",
+                  "color": "#8e44ad",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "WLAN-Signalstärke"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                },
+                "annotations": {
+                  "yaxis": [
+                    {
+                      "y": -60,
+                      "y2": -40,
+                      "fillColor": "#16a34a",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -80,
+                      "y2": -60,
+                      "fillColor": "#eab308",
+                      "opacity": 0.12,
+                      "borderColor": "transparent"
+                    },
+                    {
+                      "y": -90,
+                      "y2": -80,
+                      "fillColor": "#dc2626",
+                      "opacity": 0.1,
+                      "borderColor": "transparent"
+                    }
+                  ]
+                }
+              },
+              "yaxis": [
+                {
+                  "min": -90,
+                  "max": -40,
+                  "decimals": 0,
+                  "apex_config": {
+                    "tickAmount": 5,
+                    "title": {
+                      "text": "RSSI [dBm]"
+                    }
+                  }
+                }
+              ],
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+                  "name": "RSSI",
+                  "color": "#0891b2",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d",
+                    "fill": "null"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterie – SOC und Lade-/Entladeleistung"
+              },
+              "graph_span": "365d",
+              "yaxis": [
+                {
+                  "id": "soc",
+                  "min": 0,
+                  "max": 100,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "SOC [%]"
+                    }
+                  }
+                },
+                {
+                  "id": "power",
+                  "opposite": true,
+                  "decimals": 0,
+                  "apex_config": {
+                    "title": {
+                      "text": "Leistung [W]"
+                    }
+                  }
+                }
+              ],
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___soc",
+                  "name": "SOC",
+                  "yaxis_id": "soc",
+                  "color": "#16a34a",
+                  "type": "line",
+                  "stroke_width": 3,
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___charging_power",
+                  "name": "Ladeleistung",
+                  "color": "#eab308",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  },
+                  "yaxis_id": "power",
+                  "stroke_width": 2
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___discharge_power",
+                  "name": "Entladeleistung",
+                  "color": "#3b82f6",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  },
+                  "yaxis_id": "power",
+                  "transform": "return x === null ? null : -Math.abs(x);",
+                  "stroke_width": 2
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Batterietemperatur"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___bat0_temperature",
+                  "name": "Temperatur",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "MPPT-Leistung"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_power",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_power",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_power",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_power",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Spannungen"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_voltage",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_voltage",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_voltage",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_voltage",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "PV-Ströme"
+              },
+              "graph_span": "365d",
+              "apex_config": {
+                "chart": {
+                  "height": 280
+                },
+                "legend": {
+                  "position": "bottom"
+                },
+                "stroke": {
+                  "width": 2
+                }
+              },
+              "series": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv0_current",
+                  "name": "MPPT 1",
+                  "color": "#ffb000",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv1_current",
+                  "name": "MPPT 2",
+                  "color": "#ef5545",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv2_current",
+                  "name": "MPPT 3",
+                  "color": "#2196f3",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___pv3_current",
+                  "name": "MPPT 4",
+                  "color": "#20ae55",
+                  "type": "line",
+                  "group_by": {
+                    "func": "avg",
+                    "duration": "1d"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Batterie und AC-Diagnose",
+      "path": "batterie-diagnose",
+      "icon": "mdi:battery-heart-variant",
+      "cards": [
+        {
+          "type": "entities",
+          "title": "Batteriediagnose",
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___maximum_cell_voltage",
+              "name": "Maximale Zellspannung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___minimum_cell_voltage",
+              "name": "Minimale Zellspannung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___cell_voltage_difference",
+              "name": "Zellspannungsdifferenz"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___battery_soh",
+              "name": "Batteriezustand (SoH)"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___battery_cycles",
+              "name": "Ladezyklen"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___system_temperature",
+              "name": "Systemtemperatur"
+            }
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "Zellspannungen – 24 Stunden",
+          "hours_to_show": 24,
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___maximum_cell_voltage",
+              "name": "Maximum"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___minimum_cell_voltage",
+              "name": "Minimum"
+            }
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "Zellspannungsdifferenz – 24 Stunden",
+          "hours_to_show": 24,
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___cell_voltage_difference",
+              "name": "Differenz"
+            }
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "AC-Diagnose",
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___on_grid_voltage",
+              "name": "Netzspannung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___on_grid_current",
+              "name": "Netzstrom"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___on_grid_power",
+              "name": "Netzleistung (API-Rohwert)"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___off_grid_voltage",
+              "name": "Inselspannung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___off_grid_current",
+              "name": "Inselstrom"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___off_grid_power",
+              "name": "Inselleistung"
+            }
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "Netzspannung – 24 Stunden",
+          "hours_to_show": 24,
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___on_grid_voltage",
+              "name": "Netzspannung"
+            }
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "AC-Leistung – 24 Stunden",
+          "hours_to_show": 24,
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___on_grid_power",
+              "name": "Netzleistung"
+            },
+            {
+              "entity": "sensor.__NEXA_PREFIX___off_grid_power",
+              "name": "Inselleistung"
+            }
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "Schutz- und Statuscodes (API-Rohwerte)",
+          "entities": [
+            "sensor.__NEXA_PREFIX___wifi_status",
+            "sensor.__NEXA_PREFIX___fault_status",
+            "sensor.__NEXA_PREFIX___power_electronics_fault_status",
+            "sensor.__NEXA_PREFIX___power_electronics_warning_status",
+            "sensor.__NEXA_PREFIX___mppt_protection_status",
+            "sensor.__NEXA_PREFIX___battery_1_warning_status",
+            "sensor.__NEXA_PREFIX___battery_1_protection_status",
+            "sensor.__NEXA_PREFIX___ac_couple_warning_status",
+            "sensor.__NEXA_PREFIX___ac_couple_protection_status"
+          ]
+        },
+        {
+          "type": "markdown",
+          "content": "WLAN-Status ist kein RSSI-Messwert. Bedeutung der Statuscodes und Vorzeichen der AC-Leistung noch nicht vollständig validiert."
+        },
+        {
+          "type": "entities",
+          "title": "WLAN-Verbindung",
+          "entities": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+              "name": "WLAN-Signalstärke"
+            }
+          ]
+        },
+        {
+          "type": "custom:apexcharts-card",
+          "header": {
+            "show": true,
+            "title": "WLAN-Signalstärke"
+          },
+          "graph_span": "24h",
+          "series": [
+            {
+              "entity": "sensor.__NEXA_PREFIX___wifi_rssi",
+              "name": "RSSI",
+              "type": "line",
+              "group_by": {
+                "func": "avg",
+                "duration": "5min",
+                "fill": "null"
+              },
+              "color": "#0891b2"
+            }
+          ],
+          "yaxis": [
+            {
+              "min": -90,
+              "max": -40,
+              "decimals": 0,
+              "apex_config": {
+                "tickAmount": 5,
+                "title": {
+                  "text": "RSSI [dBm]"
+                }
+              }
+            }
+          ],
+          "apex_config": {
+            "chart": {
+              "height": 280
+            },
+            "stroke": {
+              "width": 2
+            },
+            "legend": {
+              "position": "bottom"
+            },
+            "annotations": {
+              "yaxis": [
+                {
+                  "y": -60,
+                  "y2": -40,
+                  "fillColor": "#16a34a",
+                  "opacity": 0.1,
+                  "borderColor": "transparent"
+                },
+                {
+                  "y": -80,
+                  "y2": -60,
+                  "fillColor": "#eab308",
+                  "opacity": 0.12,
+                  "borderColor": "transparent"
+                },
+                {
+                  "y": -90,
+                  "y2": -80,
+                  "fillColor": "#dc2626",
+                  "opacity": 0.1,
+                  "borderColor": "transparent"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Zeitprogramme",
+      "path": "zeitprogramme",
+      "icon": "mdi:calendar-clock",
+      "type": "panel",
+      "subview": false,
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:mushroom-title-card",
+              "title": "Zeitprogramme",
+              "subtitle": "Nur Anzeige – unbekannte Werte werden nicht als 0 interpretiert"
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 1",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_1_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 2",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_2_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 3",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_3_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 4",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_4_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 5",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_5_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 6",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_6_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 7",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_7_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 8",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_8_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Zeitfenster 9",
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_enabled",
+                  "name": "Aktiv"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_mode",
+                  "name": "Modus"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_start",
+                  "name": "Start"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_end",
+                  "name": "Ende"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_output_power",
+                  "name": "Ausgangsleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_charge_power",
+                  "name": "Ladeleistung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___schedule_9_repeat",
+                  "name": "Wiederholung"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
