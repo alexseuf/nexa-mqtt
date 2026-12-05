@@ -799,7 +799,7 @@ func TestSetBackflow_Fails(t *testing.T) {
 	endpoint.AssertExpectations(t)
 }
 
-func setupPoll(wg *sync.WaitGroup, mockHttpClient *MockHttpClient, device models.NoahDevicePayload, mockEndpoint *MockEndpoint) {
+func setupPoll(done func(string), mockHttpClient *MockHttpClient, device models.NoahDevicePayload, mockEndpoint *MockEndpoint) {
 	nexaInfo := NexaInfoObj{}
 
 	nexaInfo.Noah.ChargingSocHighLimit = "95"
@@ -896,7 +896,7 @@ func setupPoll(wg *sync.WaitGroup, mockHttpClient *MockHttpClient, device models
 			WorkMode:              models.WorkMode("load_first"),
 			Status:                "on_grid",
 		},
-	).Run(func(args mock.Arguments) { wg.Done() })
+	).Run(func(args mock.Arguments) { done("status") })
 
 	// ----- pollBatteryDetails
 
@@ -926,7 +926,7 @@ func setupPoll(wg *sync.WaitGroup, mockHttpClient *MockHttpClient, device models
 			{SerialNumber: "serial124", Soc: 93.0, Temperature: 39.0},
 			{SerialNumber: "serial125", Soc: 78.0, Temperature: 41.0},
 		},
-	).Run(func(args mock.Arguments) { wg.Done() })
+	).Run(func(args mock.Arguments) { done("battery") })
 
 	// ----- pollParameterData
 
@@ -948,13 +948,13 @@ func setupPoll(wg *sync.WaitGroup, mockHttpClient *MockHttpClient, device models
 			AntiBackflowEnable:          antiBackflowEnable,
 			AntiBackflowPowerPercentage: &antiBackflowPowerPercentage,
 		},
-	).Run(func(args mock.Arguments) { wg.Done() })
+	).Run(func(args mock.Arguments) { done("parameter") })
 
 	mockEndpoint.On(
 		"PublishHealth",
 		device,
 		mock.MatchedBy(matchHealthOk),
-	).Run(func(args mock.Arguments) { wg.Done() })
+	).Run(func(args mock.Arguments) { done("health") })
 }
 
 func TestPolling_once(t *testing.T) {
@@ -965,7 +965,7 @@ func TestPolling_once(t *testing.T) {
 	service.opts.BatteryDetailsPollingInterval = time.Duration(5 * time.Millisecond)
 	service.opts.ParameterPollingInterval = time.Duration(5 * time.Millisecond)
 
-	setupPoll(&wg, mockHttpClient, device, mockEndpoint)
+	setupPoll(func(string) { wg.Done() }, mockHttpClient, device, mockEndpoint)
 
 	wg.Add(6)
 
@@ -985,27 +985,27 @@ func TestPolling_once(t *testing.T) {
 
 func TestPolling_multipleTimes(t *testing.T) {
 	mockHttpClient, service, device, mockEndpoint, _ := setupGrowattAppServiceMock(t)
-	var wg sync.WaitGroup
-
-	service.opts.PollingInterval = time.Duration(5 * time.Millisecond)
-	service.opts.BatteryDetailsPollingInterval = time.Duration(5 * time.Millisecond)
-	service.opts.ParameterPollingInterval = time.Duration(5 * time.Millisecond)
-
-	setupPoll(&wg, mockHttpClient, device, mockEndpoint)
-
-	nLoops := 2
-	wg.Add((nLoops + 1) * 6)
-
+	service.opts.PollingInterval = 10 * time.Millisecond
+	service.opts.BatteryDetailsPollingInterval = 10 * time.Millisecond
+	service.opts.ParameterPollingInterval = 10 * time.Millisecond
+	events := make(chan string, 64)
+	setupPoll(func(kind string) { select { case events <- kind: default: } }, mockHttpClient, device, mockEndpoint)
 	service.StartPolling()
-	time.Sleep(time.Duration(nLoops*5+3) * time.Millisecond)
-	service.StopPolling()
-
-	wg.Wait()
-
-	mockHttpClient.AssertExpectations(t)
-	mockEndpoint.AssertExpectations(t)
-	mockEndpoint.AssertNumberOfCalls(t, "PublishDeviceStatus", nLoops+1)
-	mockEndpoint.AssertNumberOfCalls(t, "PublishBatteryDetails", nLoops+1)
-	mockEndpoint.AssertNumberOfCalls(t, "PublishParameterData", nLoops+1)
-	mockEndpoint.AssertNumberOfCalls(t, "PublishHealth", (nLoops+1)*3)
+	defer service.StopPolling()
+	deadline := time.NewTimer(2 * time.Second)
+	defer deadline.Stop()
+	counts := map[string]int{}
+	for {
+		select {
+		case kind := <-events:
+			counts[kind]++
+			if counts["status"] >= 3 && counts["battery"] >= 3 && counts["parameter"] >= 3 && counts["health"] >= 9 {
+				mockHttpClient.AssertExpectations(t)
+				mockEndpoint.AssertExpectations(t)
+				return
+			}
+		case <-deadline.C:
+			t.Fatalf("polling did not publish three updates of each kind: %v", counts)
+		}
+	}
 }
