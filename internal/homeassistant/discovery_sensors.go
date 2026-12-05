@@ -309,6 +309,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 		{"maxCellVoltage", "Maximum Cell Voltage", "mV"},
 		{"minCellVoltage", "Minimum Cell Voltage", "mV"},
 		{"batteryCycles", "Battery Cycles", ""},
+ {"batteryChargingStatus", "Battery Charging Status", ""},
 		{"batterySoh", "Battery SOH", "%"},
 		{"systemTemp", "System Temperature", "°C"},
 		{"onGridVoltage", "On Grid Voltage", "V"},
