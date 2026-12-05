@@ -310,6 +310,8 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 		{"minCellVoltage", "Minimum Cell Voltage", "mV"},
 		{"batteryCycles", "Battery Cycles", ""},
  {"batteryChargingStatus", "Battery Charging Status", ""},
+ {"batteryVoltage", "Battery Voltage", "V"},
+ {"batteryCurrent", "Battery Current", "A"},
 		{"batterySoh", "Battery SOH", "%"},
 		{"systemTemp", "System Temperature", "°C"},
 		{"onGridVoltage", "On Grid Voltage", "V"},
@@ -335,6 +337,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 	} {
 		sensor := Sensor{CommonConfig: CommonConfig{Name: field.name, UniqueId: info.SerialNumber + "_diagnostic_" + field.key, Device: device, Origin: origin}, StateConfig: StateConfig{StateTopic: info.StateTopic()+"/smartmeter", ValueTemplate: fmt.Sprintf("{{ value_json.%s if value_json.%s is defined and value_json.%s is not none else none }}", field.key, field.key, field.key)}, UnitOfMeasurement: Unit(field.unit)}
 		if field.unit != "" { sensor.StateClass = StateClassMeasurement }
+ if field.key == "batteryChargingStatus" { sensor.DeviceClass = DeviceClassEnum; sensor.Options = []string{"Standby","Laden","Entladen","Unbekannt"}; sensor.ValueTemplate = "{{ {0: 'Standby', 1: 'Laden', 2: 'Entladen'}.get(value_json.batteryChargingStatus, 'Unbekannt') if value_json.batteryChargingStatus is defined and value_json.batteryChargingStatus is not none else none }}" }
 		sensors = append(sensors, sensor)
 	}
 	sensors = append(sensors, Sensor{CommonConfig: CommonConfig{Name: "Cell Voltage Difference", UniqueId: info.SerialNumber+"_diagnostic_cellDelta", Device: device, Origin: origin}, StateConfig: StateConfig{StateTopic: info.StateTopic()+"/smartmeter", ValueTemplate: "{{ (value_json.maxCellVoltage - value_json.minCellVoltage) if is_number(value_json.maxCellVoltage) and is_number(value_json.minCellVoltage) and value_json.minCellVoltage > 0 and value_json.maxCellVoltage >= value_json.minCellVoltage else none }}"}, UnitOfMeasurement: "mV", StateClass: StateClassMeasurement})

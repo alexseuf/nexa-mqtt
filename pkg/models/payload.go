@@ -193,6 +193,8 @@ type SmartMeterPayload struct {
 	MinCellVoltage *float64 `json:"minCellVoltage"`
 	BatteryCycles *float64 `json:"batteryCycles"`
  BatteryChargingStatus *int `json:"batteryChargingStatus"`
+ BatteryVoltage *float64 `json:"batteryVoltage"`
+ BatteryCurrent *float64 `json:"batteryCurrent"`
 	BatterySoh *float64 `json:"batterySoh"`
 	SystemTemp *float64 `json:"systemTemp"`
 	OnGridVoltage *float64 `json:"onGridVoltage"`
