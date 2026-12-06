@@ -1546,6 +1546,10 @@
                   "name": "Kommunikationsstatus"
                 },
                 {
+                  "entity": "sensor.__NEXA_PREFIX___v4_api_status",
+                  "name": "V4-API-Status"
+                },
+                {
                   "entity": "sensor.__NEXA_PREFIX___v4_grid_to_device_raw",
                   "name": "Netz → NEXA (Rohwert)"
                 },
