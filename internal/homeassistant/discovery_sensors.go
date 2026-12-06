@@ -371,6 +371,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
  {"lastUpdateTime","V4 Last Device Update",""},
  {"dataAgeSeconds","V4 Data Age At Poll","s"},
  {"communicationStatus","V4 Communication Status",""},
+ {"apiStatus","V4 API Status",""},
  {"gridToDevicePower","V4 Grid To Device Raw","W"},
  {"deviceToGridPower","V4 Device To Grid Raw","W"},
  {"activePowerPercent","V4 Active Power Setpoint","%"},
