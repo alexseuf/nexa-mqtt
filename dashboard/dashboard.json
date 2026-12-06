@@ -145,8 +145,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "5min"
-                  }
+                    "duration": "5min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ct_self_power",
@@ -155,8 +158,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "5min"
-                  }
+                    "duration": "5min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ac_power",
@@ -345,8 +351,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "5min"
-                  }
+                    "duration": "5min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ct_self_power",
@@ -1312,8 +1321,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "30min"
-                  }
+                    "duration": "30min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ct_self_power",
@@ -1822,8 +1834,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "2h"
-                  }
+                    "duration": "2h",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ct_self_power",
@@ -2332,8 +2347,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "1d"
-                  }
+                    "duration": "1d",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ct_self_power",
