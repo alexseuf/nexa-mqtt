@@ -1463,6 +1463,32 @@
               "grid_options": {
                 "columns": "full"
               }
+            },
+            {
+              "type": "entities",
+              "title": "AC-Energiezähler (V4)",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_today",
+                  "name": "Heute"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_month",
+                  "name": "Monat"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_year",
+                  "name": "Jahr"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_total",
+                  "name": "Gesamt"
+                }
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             }
           ]
         },
