@@ -97,6 +97,16 @@ func v4DiagnosticFields(endpoint string, data any) map[string][]any {
 }
 
 func mergeV4Sensors(out map[string]any, endpoint string, fields map[string][]any, now time.Time) {
+ // Growatt returns local wall-clock text alongside a misleading numeric epoch.
+ // Interpret the text in the installation timezone (HA container TZ).
+ if endpoint == "queryDeviceInfo" {
+  if t, ok := v4LocalTimestamp(fields["lastUpdateTimeText"], now.Location()); ok { out["lastUpdateTime"] = t.UTC().Format(time.RFC3339) }
+ }
+ if endpoint == "queryLastData" {
+  if t, ok := v4LocalTimestamp(fields["timeStr"], now.Location()); ok {
+   if age := now.Sub(t).Seconds(); age >= 0 { out["dataAgeSeconds"] = int64(age) }
+  }
+ }
  for k, vals := range fields {
   if len(vals)!=1 {continue}
   val:=vals[0]
@@ -107,15 +117,16 @@ func mergeV4Sensors(out map[string]any, endpoint string, fields map[string][]any
    if x,ok:=val.(float64);ok {out[k]=x}
   case endpoint=="queryDeviceInfo" && k=="lost":
    if x,ok:=val.(bool);ok {if x {out["communicationStatus"]="Disconnected"} else {out["communicationStatus"]="Connected"}}
-  case endpoint=="queryDeviceInfo" && k=="lastUpdateTime":
-   if x,ok:=val.(float64);ok && x>=946684800000 && x<=4102444800000 {out[k]=time.UnixMilli(int64(x)).UTC().Format(time.RFC3339)}
-  case endpoint=="queryLastData" && k=="time":
-   if x,ok:=val.(float64);ok && x>=946684800000 && x<=4102444800000 {
-    age:=now.Sub(time.UnixMilli(int64(x))).Seconds()
-    if age>=0 {out["dataAgeSeconds"]=int64(age)}
-   }
   case endpoint=="readPower" && k=="activePowerPercent":
    if x,ok:=val.(float64);ok && x>=0 && x<=100 {out[k]=x}
   }
  }
+}
+
+func v4LocalTimestamp(values []any, loc *time.Location) (time.Time, bool) {
+ if len(values) != 1 { return time.Time{}, false }
+ raw, ok := values[0].(string)
+ if !ok { return time.Time{}, false }
+ t, err := time.ParseInLocation("2006-01-02 15:04:05", raw, loc)
+ return t, err == nil && t.Year() >= 2000 && t.Year() <= 2100 && t.Format("2006-01-02 15:04:05") == raw
 }
