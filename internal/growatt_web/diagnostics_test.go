@@ -28,3 +28,17 @@ func TestV4LocalDiagnosticTimestamps(t *testing.T) {
  if _, ok := out["dataAgeSeconds"]; ok { t.Fatal("missing local timestamp must not produce an age") }
  if _, ok := v4LocalTimestamp([]any{"2026-03-29 02:30:00"}, loc); ok { t.Fatal("nonexistent DST time accepted") }
 }
+
+func TestV4CachedEnergy(t *testing.T) {
+ now := time.Date(2026,12,6,11,0,0,0,time.UTC)
+ c := &v4CachedEnergy{}
+ first := map[string]any{"eacToday":float64(0),"eacTotal":float64(9.8),"activePowerPercent":float64(10)}
+ c.apply(first,now.Add(-time.Second),now,3)
+ next := map[string]any{}
+ c.apply(next,time.Time{},now.Add(5*time.Minute),0)
+ if next["eacToday"] != float64(0) || next["eacTotal"] != float64(9.8) || next["dataAgeSeconds"] != int64(301) || next["apiStatus"] != "Error" { t.Fatalf("unexpected cached values: %v",next) }
+ if _,ok := next["activePowerPercent"]; ok { t.Fatal("live setpoint must not be cached") }
+ fresh := map[string]any{"eacToday":float64(0.2)}
+ c.apply(fresh,now.Add(6*time.Minute),now.Add(6*time.Minute),1)
+ if fresh["eacToday"] != float64(0.2) || fresh["dataAgeSeconds"] != int64(0) || fresh["apiStatus"] != "Partial" { t.Fatalf("unexpected fresh values: %v",fresh) }
+}
