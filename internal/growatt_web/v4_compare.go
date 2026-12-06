@@ -88,7 +88,7 @@ func v4DiagnosticFields(endpoint string, data any) map[string][]any {
   return out
  }
  allowed:=map[string]bool{}
- for _,k:=range []string{"gridToDevicePower","deviceToGridPower","lastUpdateTime","lastUpdateTimeText","sysTime","lost","fwVersion","bmsVersion","mpptVersion","pdVersion","componentPower","smartSocketPower","defaultPower","defaultAcCouplePower","associatedInvManAndModel","eastronAmmeterControlPair","chargingSocHighLimit","chargingSocLowLimit","allowGridCharging","gridConnectionControl","time","timeStr","utcTime","batChargeToday","batDischargeToday","forwardTotalActiveEnergy","reverseTotalActiveEnergy"} {allowed[strings.ToLower(k)]=true}
+ for _,k:=range []string{"gridToDevicePower","deviceToGridPower","lastUpdateTime","lastUpdateTimeText","sysTime","lost","fwVersion","bmsVersion","mpptVersion","pdVersion","componentPower","smartSocketPower","defaultPower","defaultAcCouplePower","associatedInvManAndModel","eastronAmmeterControlPair","chargingSocHighLimit","chargingSocLowLimit","allowGridCharging","gridConnectionControl","eacToday","eacMonth","eacYear","eacTotal","time","timeStr","utcTime","batChargeToday","batDischargeToday","forwardTotalActiveEnergy","reverseTotalActiveEnergy"} {allowed[strings.ToLower(k)]=true}
  var walk func(any)
  walk=func(v any) {
   switch x:=v.(type) {
@@ -125,6 +125,8 @@ func mergeV4Sensors(out map[string]any, endpoint string, fields map[string][]any
   if len(vals)!=1 {continue}
   val:=vals[0]
   switch {
+  case endpoint=="queryLastData" && (k=="eacToday" || k=="eacMonth" || k=="eacYear" || k=="eacTotal"):
+   if x,ok:=val.(float64);ok && x>=0 {out[k]=x}
   case endpoint=="queryDeviceInfo" && (k=="fwVersion" || k=="bmsVersion" || k=="mpptVersion" || k=="pdVersion"):
    if x,ok:=val.(string);ok && x!="" {out[k]=x}
   case endpoint=="queryDeviceInfo" && (k=="gridToDevicePower" || k=="deviceToGridPower"):
