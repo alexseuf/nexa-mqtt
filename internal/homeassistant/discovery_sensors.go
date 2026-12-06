@@ -360,6 +360,10 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
 	}
 
  for _,field:=range []struct{key,name,unit string}{
+ {"eacToday","V4 AC Energy Today","kWh"},
+ {"eacMonth","V4 AC Energy Month","kWh"},
+ {"eacYear","V4 AC Energy Year","kWh"},
+ {"eacTotal","V4 AC Energy Total","kWh"},
  {"fwVersion","V4 Main Firmware",""},
  {"bmsVersion","V4 BMS Firmware",""},
  {"mpptVersion","V4 MPPT Firmware",""},
@@ -373,6 +377,7 @@ func generateSensorDiscoveryPayload(appVersion string, info DeviceInfo) []Sensor
  } {
  sensor:=Sensor{CommonConfig:CommonConfig{Name:field.name,UniqueId:info.SerialNumber+"_v4_"+field.key,Device:device,Origin:origin},StateConfig:StateConfig{StateTopic:info.StateTopic()+"/v4diagnostics",ValueTemplate:fmt.Sprintf("{{ value_json.%s | default(none) }}",field.key)},UnitOfMeasurement:Unit(field.unit)}
  if field.key=="lastUpdateTime" {sensor.DeviceClass="timestamp"}
+ if field.unit=="kWh" {sensor.DeviceClass=DeviceClassEnergy; sensor.StateClass=StateClassTotalIncreasing}
  sensors=append(sensors,sensor)
  }
  return sensors
