@@ -355,8 +355,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "5min"
-                  }
+                    "duration": "5min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ac_power",
@@ -1319,8 +1322,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "30min"
-                  }
+                    "duration": "30min",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ac_power",
@@ -1331,6 +1337,29 @@
                     "func": "avg",
                     "duration": "30min"
                   }
+                }
+              ]
+            },
+            {
+              "type": "history-graph",
+              "title": "Diagnose – Verbindungs- und Betriebsstatus",
+              "hours_to_show": 168,
+              "entities": [
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___api_health",
+                  "name": "API Health"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___connectivity",
+                  "name": "Connectivity"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___heating",
+                  "name": "Heizung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_flag",
+                  "name": "CT Flag"
                 }
               ]
             },
@@ -1803,8 +1832,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "2h"
-                  }
+                    "duration": "2h",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ac_power",
@@ -1815,6 +1847,29 @@
                     "func": "avg",
                     "duration": "2h"
                   }
+                }
+              ]
+            },
+            {
+              "type": "history-graph",
+              "title": "Diagnose – Verbindungs- und Betriebsstatus",
+              "hours_to_show": 720,
+              "entities": [
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___api_health",
+                  "name": "API Health"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___connectivity",
+                  "name": "Connectivity"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___heating",
+                  "name": "Heizung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_flag",
+                  "name": "CT Flag"
                 }
               ]
             },
@@ -2287,8 +2342,11 @@
                   "type": "line",
                   "group_by": {
                     "func": "avg",
-                    "duration": "1d"
-                  }
+                    "duration": "1d",
+                    "fill": "null"
+                  },
+                  "fill_raw": "null",
+                  "extend_to": false
                 },
                 {
                   "entity": "sensor.__NEXA_PREFIX___ac_power",
@@ -2299,6 +2357,29 @@
                     "func": "avg",
                     "duration": "1d"
                   }
+                }
+              ]
+            },
+            {
+              "type": "history-graph",
+              "title": "Diagnose – Verbindungs- und Betriebsstatus",
+              "hours_to_show": 8760,
+              "entities": [
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___api_health",
+                  "name": "API Health"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___connectivity",
+                  "name": "Connectivity"
+                },
+                {
+                  "entity": "binary_sensor.__NEXA_PREFIX___heating",
+                  "name": "Heizung"
+                },
+                {
+                  "entity": "sensor.__NEXA_PREFIX___ct_flag",
+                  "name": "CT Flag"
                 }
               ]
             },
