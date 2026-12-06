@@ -35,8 +35,22 @@ func v4Compare(serial string, web map[string]float64, publish func(map[string]an
    resp, err := client.Do(req)
    if err != nil { slog.Info("V4 shadow comparison", "endpoint",endpoint,"transport_error",true); continue }
    var envelope struct { Code *int `json:"code"`; Data json.RawMessage `json:"data"` }
-   err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&envelope)
+   body, readErr := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
    resp.Body.Close()
+   err = readErr
+   if err == nil && len(body) <= 1<<20 {
+    err = json.Unmarshal(body, &envelope)
+    var full any
+    decoder := json.NewDecoder(strings.NewReader(string(body)))
+    decoder.UseNumber()
+    if decoder.Decode(&full) == nil {
+     slog.Info("V4 full response", "endpoint", endpoint, "http_status", resp.StatusCode, "response", redactV4Response(full, token))
+    } else {
+     slog.Info("V4 full response unavailable", "endpoint", endpoint, "reason", "invalid JSON")
+    }
+   } else {
+    slog.Info("V4 full response unavailable", "endpoint", endpoint, "reason", "read error or response exceeds 1 MiB")
+   }
    attrs := []any{"endpoint",endpoint,"http_status",resp.StatusCode,"api_code",envelope.Code,"duration_ms",time.Since(start).Milliseconds(),"data_null",len(envelope.Data)==0 || string(envelope.Data)=="null"}
    if err == nil && resp.StatusCode == 200 && envelope.Code != nil && *envelope.Code == 0 {
     var data any
@@ -129,4 +143,30 @@ func v4LocalTimestamp(values []any, loc *time.Location) (time.Time, bool) {
  if !ok { return time.Time{}, false }
  t, err := time.ParseInLocation("2006-01-02 15:04:05", raw, loc)
  return t, err == nil && t.Year() >= 2000 && t.Year() <= 2100 && t.Format("2006-01-02 15:04:05") == raw
+}
+
+ // Preserve response structure and measurement fields; never emit credentials or identifiers.
+func redactV4Response(value any, token string) any {
+ switch x := value.(type) {
+ case map[string]any:
+  out := make(map[string]any, len(x))
+  for k, v := range x {
+   key := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(k))
+   sensitive := false
+   for _, fragment := range []string{"token","password","passwd","secret","credential","authorization","cookie","apikey","account","username","userid","email","phone","serial","devicesn","plantid","address","latitude","longitude","macaddress","ssid","session","owner","nickname","realname"} {
+    if strings.Contains(key, fragment) { sensitive = true; break }
+   }
+   if sensitive || key == "sn" || key == "id" || key == "name" || key == "msg" || key == "message" {
+    out[k] = "[redacted]"
+   } else { out[k] = redactV4Response(v, token) }
+  }
+  return out
+ case []any:
+  out := make([]any, len(x))
+  for i, v := range x { out[i] = redactV4Response(v, token) }
+  return out
+ case string:
+  if token != "" { return strings.ReplaceAll(x, token, "[redacted]") }
+ }
+ return value
 }
