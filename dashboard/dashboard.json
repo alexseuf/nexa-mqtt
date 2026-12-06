@@ -966,14 +966,28 @@
               "cards": [
                 {
                   "type": "custom:mushroom-entity-card",
-                  "entity": "sensor.__NEXA_PREFIX___generation_today",
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_today",
                   "name": "Tagesertrag",
                   "icon": "mdi:solar-power",
                   "icon_color": "amber"
                 },
                 {
                   "type": "custom:mushroom-entity-card",
-                  "entity": "sensor.__NEXA_PREFIX___generation_total",
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_month",
+                  "name": "Monatsertrag",
+                  "icon": "mdi:solar-power",
+                  "icon_color": "amber"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_year",
+                  "name": "Jahresertrag",
+                  "icon": "mdi:solar-power",
+                  "icon_color": "amber"
+                },
+                {
+                  "type": "custom:mushroom-entity-card",
+                  "entity": "sensor.__NEXA_PREFIX___v4_ac_energy_total",
                   "name": "Gesamtertrag",
                   "icon": "mdi:counter",
                   "icon_color": "amber"
