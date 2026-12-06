@@ -155,7 +155,7 @@ func redactV4Response(value any, token string) any {
   for k, v := range x {
    key := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(k))
    sensitive := false
-   for _, fragment := range []string{"token","password","passwd","secret","credential","authorization","cookie","apikey","account","username","userid","email","phone","serial","devicesn","plantid","address","latitude","longitude","macaddress","ssid","session","owner","nickname","realname"} {
+   for _, fragment := range []string{"token","password","passwd","secret","credential","authorization","cookie","apikey","account","username","userid","email","phone","serial","devicesn","datalogsn","associatedinvsn","batsns","shellydevicesn","deviceid","accesskey","location","alias","plantid","address","latitude","longitude","macaddress","ssid","session","owner","nickname","realname"} {
     if strings.Contains(key, fragment) { sensitive = true; break }
    }
    if sensitive || key == "sn" || key == "id" || key == "name" || key == "msg" || key == "message" {
