@@ -14,17 +14,23 @@ import (
 
 var v4ProbeMu sync.Mutex
 var v4ProbeLast = map[string]time.Time{}
+var v4EnergyCache = map[string]*v4CachedEnergy{}
+var v4ProbeRunning = map[string]bool{}
 
 // Read-only shadow probe. Never changes the primary API; publishes separate diagnostic values.
 func v4Compare(serial string, web map[string]float64, publish func(map[string]any)) {
  token := strings.TrimSpace(os.Getenv("GROWATT_V4_TOKEN"))
  if token == "" { return }
  v4ProbeMu.Lock()
- if time.Since(v4ProbeLast[serial]) < 5*time.Minute { v4ProbeMu.Unlock(); return }
+ if v4ProbeRunning[serial] || time.Since(v4ProbeLast[serial]) < 5*time.Minute { v4ProbeMu.Unlock(); return }
  v4ProbeLast[serial] = time.Now()
+ v4ProbeRunning[serial] = true
  v4ProbeMu.Unlock()
  go func() {
+  defer func(){ v4ProbeMu.Lock(); delete(v4ProbeRunning,serial); v4ProbeMu.Unlock() }()
   values := map[string]any{}
+  successes := 0
+  var sampleTime time.Time
   client := http.Client{Timeout: 8*time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
   for _, endpoint := range []string{"queryLastData","readPower","queryDeviceInfo"} {
    start := time.Now()
@@ -59,11 +65,18 @@ func v4Compare(serial string, web map[string]float64, publish func(map[string]an
      collectV4Numbers(data,web,found)
      diagnostics := v4DiagnosticFields(endpoint,data)
      mergeV4Sensors(values, endpoint, diagnostics, time.Now())
+     if data != nil { successes++ }
+     if endpoint == "queryLastData" { sampleTime,_ = v4LocalTimestamp(diagnostics["timeStr"],time.Now().Location()) }
      attrs=append(attrs,"web_values",web,"v4_values",found,"diagnostics",diagnostics)
     }
    }
    slog.Info("V4 shadow comparison",attrs...)
   }
+  v4ProbeMu.Lock()
+  cache := v4EnergyCache[serial]
+  if cache == nil { cache = &v4CachedEnergy{}; v4EnergyCache[serial] = cache }
+  cache.apply(values,sampleTime,time.Now(),successes)
+  v4ProbeMu.Unlock()
   if publish != nil { publish(values) }
  }()
 }
@@ -172,3 +185,18 @@ func redactV4Response(value any, token string) any {
  }
  return value
 }
+
+ // Cache only cumulative energy readings, never live power or control values.
+ type v4CachedEnergy struct {
+  values map[string]any
+  sampleTime time.Time
+ }
+ func (c *v4CachedEnergy) apply(out map[string]any, sampleTime, now time.Time, successes int) {
+  if c.values == nil { c.values = map[string]any{} }
+  if !sampleTime.IsZero() && !sampleTime.After(now) && (c.sampleTime.IsZero() || !sampleTime.Before(c.sampleTime)) { c.sampleTime = sampleTime }
+  for _, key := range []string{"eacToday","eacMonth","eacYear","eacTotal"} {
+   if v,ok := out[key]; ok { c.values[key] = v } else if v,ok := c.values[key]; ok { out[key] = v }
+  }
+  if !c.sampleTime.IsZero() && !c.sampleTime.After(now) { out["dataAgeSeconds"] = int64(now.Sub(c.sampleTime).Seconds()) }
+  switch successes { case 3: out["apiStatus"]="OK"; case 0: out["apiStatus"]="Error"; default: out["apiStatus"]="Partial" }
+ }
