@@ -251,6 +251,28 @@
                   "yaxis_id": "power",
                   "transform": "return x === null ? null : -Math.abs(x);",
                   "stroke_width": 2
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___charging_limit",
+                  "name": "Ladegrenze",
+                  "color": "#15803d",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___discharge_limit",
+                  "name": "Entladegrenze",
+                  "color": "#dc2626",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
                 }
               ]
             }
@@ -550,6 +572,28 @@
                   "yaxis_id": "power",
                   "transform": "return x === null ? null : -Math.abs(x);",
                   "stroke_width": 2
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___charging_limit",
+                  "name": "Ladegrenze",
+                  "color": "#15803d",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___discharge_limit",
+                  "name": "Entladegrenze",
+                  "color": "#dc2626",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
                 }
               ]
             },
@@ -1520,6 +1564,28 @@
                   "yaxis_id": "power",
                   "transform": "return x === null ? null : -Math.abs(x);",
                   "stroke_width": 2
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___charging_limit",
+                  "name": "Ladegrenze",
+                  "color": "#15803d",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___discharge_limit",
+                  "name": "Entladegrenze",
+                  "color": "#dc2626",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
                 }
               ]
             },
@@ -2033,6 +2099,28 @@
                   "yaxis_id": "power",
                   "transform": "return x === null ? null : -Math.abs(x);",
                   "stroke_width": 2
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___charging_limit",
+                  "name": "Ladegrenze",
+                  "color": "#15803d",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___discharge_limit",
+                  "name": "Entladegrenze",
+                  "color": "#dc2626",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
                 }
               ]
             },
@@ -2546,6 +2634,28 @@
                   "yaxis_id": "power",
                   "transform": "return x === null ? null : -Math.abs(x);",
                   "stroke_width": 2
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___charging_limit",
+                  "name": "Ladegrenze",
+                  "color": "#15803d",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "number.__NEXA_PREFIX___discharge_limit",
+                  "name": "Entladegrenze",
+                  "color": "#dc2626",
+                  "yaxis_id": "soc",
+                  "type": "line",
+                  "stroke_width": 2,
+                  "stroke_dash": 5,
+                  "curve": "stepline",
+                  "extend_to": "now"
                 }
               ]
             },
