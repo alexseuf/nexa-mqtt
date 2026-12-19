@@ -1,6 +1,7 @@
 package homeassistant
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -426,4 +427,49 @@ func setupPVTopics(mockClient *MockMqttClient, serial string, name string) {
 	mockClient.OnPublish(
 		r.Replace("homeassistant/sensor/nexa_$SERIAL/$PVTemperature/config"),
 		r.Replace(`{"name":"$PV Temperature","unique_id":"$SERIAL_$PV_temp","device_class":"temperature","device":{"identifiers":["nexa_$SERIAL"],"manufacturer":"Growatt","serial_number":"$SERIAL"},"origin":{"name":"nexa-mqtt","sw_version":"version","support_url":"https://github.com/mgerczuk/nexa-mqtt"},"availability_topic":"test/availability","state_topic":"test/$SERIAL/$PV","value_template":"{{ value_json.temp }}","state_class":"measurement","unit_of_measurement":"°C"}`))
+}
+
+func TestMarshalSensorDiscoveryCTAvailability(t *testing.T) {
+	for _, tc := range []struct {
+		id string
+		ct bool
+	}{
+		{"device123_smartmeter_ctSelfPower", true},
+		{"device123_smartmeter_ctFlag", false},
+		{"device123_household_load", false},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			sensor := Sensor{UniqueId: tc.id, AvailabilityTopic: "test/availability", StateTopic: "test/device123/smartmeter"}
+			raw, err := marshalSensorDiscovery(sensor)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got struct {
+				Global string `json:"availability_topic"`
+				Mode string `json:"availability_mode"`
+				Availability []struct {
+					Topic string `json:"topic"`
+					Template string `json:"value_template"`
+				} `json:"availability"`
+			}
+			if err := json.Unmarshal(raw, &got); err != nil {
+				t.Fatal(err)
+			}
+			if !tc.ct {
+				if got.Global != sensor.AvailabilityTopic || got.Mode != "" || len(got.Availability) != 0 {
+					t.Fatalf("unexpected availability for ordinary sensor: %s", raw)
+				}
+				return
+			}
+			if got.Global != "" || got.Mode != "all" || len(got.Availability) != 2 {
+				t.Fatalf("invalid CT availability: %s", raw)
+			}
+			if got.Availability[0].Topic != sensor.AvailabilityTopic || got.Availability[1].Topic != sensor.StateTopic {
+				t.Fatalf("incorrect availability topics: %s", raw)
+			}
+			if got.Availability[1].Template != "{{ 'online' if value_json.ctFlag | default(none) == 1 and value_json.ctSelfPower is defined and is_number(value_json.ctSelfPower) else 'offline' }}" {
+				t.Fatalf("incorrect CT validity template: %s", raw)
+			}
+		})
+	}
 }
