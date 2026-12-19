@@ -173,7 +173,7 @@ func marshalSensorDiscovery(sensor Sensor) ([]byte, error) {
 		Sensor: sensor,
 		Availability: []availabilityEntry{
 			{Topic: global},
-			{Topic: sensor.StateTopic, ValueTemplate: "{{ 'online' if value_json.ctFlag | default(none) == 1 and value_json.ctSelfPower is defined and is_number(value_json.ctSelfPower) else 'offline' }}"},
+			{Topic: sensor.StateTopic, ValueTemplate: "{{ 'online' if value_json.ctFlag is defined and value_json.ctFlag is not boolean and value_json.ctFlag == 1 and value_json.ctSelfPower is defined and value_json.ctSelfPower is not boolean and is_number(value_json.ctSelfPower) else 'offline' }}"},
 		},
 		AvailabilityMode: "all",
 	})
