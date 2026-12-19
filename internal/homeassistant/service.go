@@ -61,7 +61,7 @@ func (s *Service) sendDiscovery() {
 		sensors := generateSensorDiscoveryPayload(s.options.Version, d)
 		for _, sensor := range sensors {
 			sensor.AvailabilityTopic = d.AvailabilityTopic()
-			if b, err := json.Marshal(sensor); err != nil {
+			if b, err := marshalSensorDiscovery(sensor); err != nil {
 				slog.Error("could not marshal sensor discovery payload", slog.Any("sensor", sensor))
 			} else {
 				topic := s.sensorTopic(sensor)
@@ -151,4 +151,30 @@ func (s *Service) numberTopic(number Number) string {
 func (s *Service) switchTopic(sw Switch) string {
 	return fmt.Sprintf("%s/switch/%s/%s/config", s.options.TopicPrefix, fmt.Sprintf("nexa_%s", sw.Device.SerialNumber), strings.ReplaceAll(sw.Name, " ", ""))
 
+}
+
+ // marshalSensorDiscovery preserves global availability and adds CT validity only
+ // for the CT measurement. Raw telemetry and control paths are untouched.
+func marshalSensorDiscovery(sensor Sensor) ([]byte, error) {
+	if !strings.HasSuffix(sensor.UniqueId, "_smartmeter_ctSelfPower") {
+		return json.Marshal(sensor)
+	}
+	type availabilityEntry struct {
+		Topic string `json:"topic"`
+		ValueTemplate string `json:"value_template,omitempty"`
+	}
+	global := sensor.AvailabilityTopic
+	sensor.AvailabilityTopic = ""
+	return json.Marshal(struct {
+		Sensor
+		Availability []availabilityEntry `json:"availability"`
+		AvailabilityMode string `json:"availability_mode"`
+	}{
+		Sensor: sensor,
+		Availability: []availabilityEntry{
+			{Topic: global},
+			{Topic: sensor.StateTopic, ValueTemplate: "{{ 'online' if value_json.ctFlag | default(none) == 1 and value_json.ctSelfPower is defined and is_number(value_json.ctSelfPower) else 'offline' }}"},
+		},
+		AvailabilityMode: "all",
+	})
 }
