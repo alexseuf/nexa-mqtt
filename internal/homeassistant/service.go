@@ -61,7 +61,7 @@ func (s *Service) sendDiscovery() {
 		sensors := generateSensorDiscoveryPayload(s.options.Version, d)
 		for _, sensor := range sensors {
 			sensor.AvailabilityTopic = d.AvailabilityTopic()
-			if b, err := json.Marshal(sensor); err != nil {
+			if b, err := marshalSensorDiscovery(sensor); err != nil {
 				slog.Error("could not marshal sensor discovery payload", slog.Any("sensor", sensor))
 			} else {
 				topic := s.sensorTopic(sensor)
@@ -151,4 +151,25 @@ func (s *Service) numberTopic(number Number) string {
 func (s *Service) switchTopic(sw Switch) string {
 	return fmt.Sprintf("%s/switch/%s/%s/config", s.options.TopicPrefix, fmt.Sprintf("nexa_%s", sw.Device.SerialNumber), strings.ReplaceAll(sw.Name, " ", ""))
 
+}
+
+// marshalSensorDiscovery keeps device availability and adds measurement validity
+// for CT power only. Other sensors and all command entities are unchanged.
+func marshalSensorDiscovery(sensor Sensor) ([]byte, error) {
+	if sensor.Name != "CT Self Power" {
+		return json.Marshal(sensor)
+	}
+	return json.Marshal(struct {
+		Sensor
+		AvailabilityTopic string `json:"availability_topic,omitempty"`
+		Availability []map[string]string `json:"availability"`
+		AvailabilityMode string `json:"availability_mode"`
+	}{
+		Sensor: sensor,
+		Availability: []map[string]string{
+			{"topic": sensor.AvailabilityTopic},
+			{"topic": sensor.StateTopic, "value_template": "{{ 'online' if value_json.ctFlag | default(none) == 1 and value_json.ctSelfPower is defined and value_json.ctSelfPower is not none else 'offline' }}"},
+		},
+		AvailabilityMode: "all",
+	})
 }
